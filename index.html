@@ -1,2792 +1,477 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة أ. أحمد إمام | تحصيلي الأحياء وتدريبات الثانوي</title>
-    <meta name="description" content="منصة تفاعلية لاختبارات تحصيلي الأحياء وتمارين الدروس لمناهج أحياء 1 وأحياء 2-1 وأحياء 2-2 وأحياء 3 وعلم البيئة.">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #0f766e;
-            --primary-dark: #115e59;
-            --primary-light: #ccfbf1;
-            --secondary: #0369a1;
-            --accent: #b45309;
-            --accent-bg: #fef3c7;
-            --bg-body: #f8fafc;
-            --bg-card: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --success: #16a34a;
-            --success-bg: #dcfce7;
-            --danger: #dc2626;
-            --danger-bg: #fee2e2;
-            --border: #e2e8f0;
-            --radius: 14px;
-            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Tajawal', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            line-height: 1.6;
-        }
-
-        header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 2rem 1rem;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
-        }
-
-        header h1 {
-            font-size: 1.9rem;
-            font-weight: 800;
-            margin-bottom: 0.4rem;
-        }
-
-        header p {
-            font-size: 1.05rem;
-            opacity: 0.92;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .controls-card {
-            background: var(--bg-card);
-            padding: 1.25rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            justify-content: center;
-            margin-bottom: 0.8rem;
-        }
-
-        .filter-btn {
-            background: #f1f5f9;
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 0.55rem 1.2rem;
-            border-radius: 50px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .filter-btn:hover {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        .lesson-filters {
-            display: none;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            justify-content: center;
-            padding: 0.85rem;
-            margin-bottom: 0.9rem;
-            background: #f8fafc;
-            border-radius: 12px;
-            border: 1px dashed #cbd5e1;
-        }
-
-        .lesson-filters.show {
-            display: flex;
-            animation: fadeIn 0.25s ease;
-        }
-
-        .lesson-btn {
-            background: white;
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 0.4rem 0.95rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .lesson-btn:hover {
-            border-color: var(--secondary);
-            color: var(--secondary);
-        }
-
-        .lesson-btn.active {
-            background: var(--secondary);
-            color: white;
-            border-color: var(--secondary);
-        }
-
-        .stats-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 0.8rem;
-            border-top: 1px solid var(--border);
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .stats-bar span strong {
-            color: var(--primary);
-            font-size: 1.1rem;
-        }
-
-        .reset-btn {
-            background: none;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 0.35rem 0.9rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 0.85rem;
-        }
-
-        .reset-btn:hover {
-            background: #f1f5f9;
-            color: var(--text-main);
-        }
-
-        .question-card {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-            margin-bottom: 1.25rem;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-        }
-
-        .q-meta {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 0.9rem;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            font-size: 0.8rem;
-            font-weight: 700;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-        }
-
-        .badge-subject {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        .badge-lesson {
-            background: var(--accent-bg);
-            color: var(--accent);
-        }
-
-        .badge-year {
-            background: #e0f2fe;
-            color: var(--secondary);
-        }
-
-        .q-text {
-            font-size: 1.15rem;
-            font-weight: 700;
-            margin-bottom: 1.2rem;
-            color: var(--text-main);
-        }
-
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.7rem;
-        }
-
-        @media (min-width: 640px) {
-            .options-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        .option-btn {
-            text-align: right;
-            background: #f8fafc;
-            border: 2px solid var(--border);
-            padding: 0.85rem 1rem;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 500;
-            color: var(--text-main);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .option-btn:hover:not(:disabled) {
-            border-color: var(--primary);
-            background: #f0fdfa;
-        }
-
-        .option-btn:disabled {
-            cursor: default;
-        }
-
-        .option-btn.correct {
-            background: var(--success-bg);
-            border-color: var(--success);
-            color: #14532d;
-            font-weight: 700;
-        }
-
-        .option-btn.wrong {
-            background: var(--danger-bg);
-            border-color: var(--danger);
-            color: #7f1d1d;
-            font-weight: 700;
-        }
-
-        .option-letter {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: white;
-            border: 1px solid var(--border);
-            font-weight: 700;
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
-
-        .explanation-box {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: #f0f9ff;
-            border-right: 4px solid var(--secondary);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            color: #0c4a6e;
-            display: none;
-        }
-
-        .explanation-box.show {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem 1rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التحصيلي التفاعلية</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0d9488;
+      --accent: #2563eb;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #0d9488);
+      color: #fff; padding: 20px 16px; text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px 40px; }
+    .top-actions {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .action-btn {
+      border: none; border-radius: 14px; padding: 14px 16px; color: #fff;
+      font-weight: 700; font-size: 1rem; cursor: pointer; text-align: right;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .btn-sim { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-self { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .btn-teacher { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .section-title { font-size: 1.1rem; font-weight: 700; margin: 22px 0 10px; }
+    .subjects-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .subj-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer;
+    }
+    .subj-card:hover { border-color: var(--primary); }
+    .subj-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .subj-card span { font-size: 0.85rem; color: var(--muted); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .badge {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .q-box { margin-top: 12px; }
+    .opt-btn {
+      display: block; width: 100%; text-align: right; margin: 8px 0;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f8fafc; cursor: pointer; font-size: 0.98rem;
+    }
+    .opt-btn:hover { background: #f1f5f9; }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--ok); color: #14532d; font-weight: 700; }
+    .opt-btn.wrong { background: #fee2e2; border-color: var(--bad); color: #7f1d1d; font-weight: 700; }
+    .explain {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #f0fdfa; border-right: 4px solid var(--primary); font-size: 0.93rem;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .primary-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    .secondary-btn {
+      background: #e2e8f0; color: var(--text); border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    }
+    input, select {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem;
+    }
+    .timer { font-weight: 700; color: var(--warn); }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
+  <header>
+    <h1>منصة التحصيلي التفاعلية</h1>
+    <p>اختبر نفسك • محاكي التحصيلي الشامل • إنشاء اختبار للطلاب عبر واتساب</p>
+  </header>
 
-<header>
-    <h1>منصة أ. أحمد إمام للأحياء</h1>
-    <p>بنك الأسئلة التدريبية وتجميعات الاختبار التحصيلي للمرحلة الثانوية</p>
-</header>
-
-<div class="container">
-    <div class="controls-card">
-        <div class="filters">
-            <button class="filter-btn active" onclick="filterQuestions('all', this)">الكل</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 1', this)">أحياء 1</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 2-1', this)">أحياء 2-1</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 2-2', this)">أحياء 2-2</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 3', this)">أحياء 3</button>
-            <button class="filter-btn" onclick="filterQuestions('علم البيئة', this)">علم البيئة</button>
-        </div>
-        <div class="lesson-filters" id="lesson-filters"></div>
-        <div class="stats-bar">
-            <span>النتيجة: <strong id="score">0</strong> / <strong id="answered">0</strong></span>
-            <span>عدد الأسئلة المعروضة: <strong id="total-count">0</strong></span>
-            <button class="reset-btn" onclick="resetQuiz()">إعادة المحاولة</button>
-        </div>
+  <div class="container">
+    <div class="top-actions">
+      <button class="action-btn btn-sim" onclick="openSimPanel()">
+        🎯 محاكي الاختبار التحصيلي الشامل
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">أسئلة مرتبة من المواد الأربع + تحكم بالوقت</div>
+      </button>
+      <button class="action-btn btn-self" onclick="openSelfPanel()">
+        📝 اختبر نفسك
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">تحديد المادة والوقت + مراجعة الأخطاء</div>
+      </button>
+      <button class="action-btn btn-teacher" onclick="openTeacherPanel()">
+        📲 إنشاء اختبار وإرساله واتساب
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">صمّم اختباراً للطلاب وشارك الرابط فوراً</div>
+      </button>
     </div>
 
-    <div id="questions-container"></div>
-</div>
+    <div class="section-title">المواد الدراسية</div>
+    <div class="subjects-grid">
+      <div class="subj-card" onclick="startQuiz('biology')">
+        <h3>🧬 الأحياء</h3>
+        <span>أسئلة المقررات والسنوات الهجرية</span>
+      </div>
+      <div class="subj-card" onclick="startQuiz('chemistry')">
+        <h3>⚗️ الكيمياء</h3>
+        <span>أسئلة وتدريبات الكيمياء</span>
+      </div>
+      <div class="subj-card" onclick="startQuiz('physics')">
+        <h3>⚡ الفيزياء</h3>
+        <span>أسئلة وتدريبات الفيزياء</span>
+      </div>
+      <div class="subj-card" onclick="startQuiz('math')">
+        <h3>📐 الرياضيات</h3>
+        <span>أسئلة وتدريبات الرياضيات</span>
+      </div>
+    </div>
 
-<footer>
-    إعداد وتصميم: أ. أحمد إمام سليمان - معلم الأحياء للمرحلة الثانوية
-</footer>
+    <div id="simPanel" class="panel hidden">
+      <h2 style="margin-top:0;">إعداد محاكي الاختبار التحصيلي الشامل</h2>
+      <p style="margin:0 0 10px;color:#64748b;font-size:0.93rem;">
+        أسئلة مرتبة من المواد الأربع (الأحياء، الكيمياء، الفيزياء، الرياضيات) مع تحديد مدة المؤقت.
+      </p>
+      <div class="controls">
+        <label>المدة (دقائق): <input id="simMinutes" type="number" value="15" min="1" max="180" style="width:85px;" /></label>
+        <button class="primary-btn" onclick="startCustomSim()">ابدأ المحاكي الشامل</button>
+        <button class="secondary-btn" onclick="resetHome()">إلغاء</button>
+      </div>
+    </div>
 
-<script>
-    const questionsBank = [
-        // --- 1. دراسة الحياة (6 أسئلة) ---
-        {
-            question: "أي من التالي يمثل الترتيب الصحيح لخطوات الطريقة العلمية؟",
-            options: ["طرح السؤال، الفرضية، التجربة، تحليل البيانات", "الفرضية، طرح السؤال، التجربة، الاستنتاج", "التجربة، الفرضية، جمع البيانات، الاستنتاج", "طرح السؤال، التجربة، الفرضية، الاستنتاج"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "تبدأ الطريقة العلمية بالملاحظة وطرح السؤال، تليها صياغة الفرضية، ثم اختبارها بالتجربة وتجميع البيانات وتحليلها وصولاً للاستنتاج."
-        },
-        {
-            question: "في تجربة لدراسة أثر الضوء على نمو النباتات، يُعد نمو النباتات الناتج عن كمية الضوء:",
-            options: ["متغيراً تابعاً", "متغيراً مستقلاً", "مجموعة ضابطة", "ثابتاً تجريبياً"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "المتغير التابع هو العامل الذي ينتج عن المتغير المستقل (الضوء) ويعتمد عليه أثناء التجربة."
-        },
-        {
-            question: "تتكيف النباتات الصحراوية للحفاظ على الماء عن طريق تقليل مساحة سطح الورقة وتحور أوراقها إلى أشواك؛ يُعد هذا مثالاً على:",
-            options: ["التكيف", "الاتزان الداخلي", "الاستجابة للمثير", "التعضي"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "التكيف هو صفات موروثة ناتجة عن تغير في تركيب جسم المخلوق الحي لملاءمة الوظيفة التي يؤديها والحفاظ على بقاء نوعه."
-        },
-        {
-            question: "أي الحالات الآتية تحدث للإنسان وتُعد مثالاً للوصول إلى الاتزان الداخلي؟",
-            options: ["إفراز العرق لخفض درجة حرارة الجسم", "زيادة كتلة الجسم ليصبح بالغاً", "إنتاج نسل قادر على التزاوج", "إحداث ردة فعل نتيجة مثير مفاجئ"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "الاتزان الداخلي هو تنظيم الظروف الداخلية للفرد للحفاظ على حياته، وإفراز العرق يبرد الجسم عند ارتفاع حرارته."
-        },
-        {
-            question: "أول من كتب وصفاً علمياً دقيقاً لمرضي الحصبة والجدري هو العالم المسلم:",
-            options: ["أبو بكر الرازي", "ابن سينا", "ابن البيطار", "الكندي"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "يُعد الطبيب المسلم أبو بكر الرازي أول من كتب وصفاً دقيقاً للجدري والحصبة وفرّق بينهما."
-        },
-        {
-            question: "تُعرف العملية التي يتم فيها فحص طرائق البحث العلمي ودقتها من قِبل علماء متخصصين في المجال نفسه بـ:",
-            options: ["مراجعة الأقران", "الاستنتاج العلمي", "البيانات الكمية", "الفرضية العلمية"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "دراسة الحياة",
-            explanation: "مراجعة الأقران هي عملية فحص التجارب والنتائج العلمية من علماء آخرين في التخصص نفسه قبل نشرها واعتمادها."
-        },
+    <div id="selfPanel" class="panel hidden">
+      <h2 style="margin-top:0;">إعداد اختبار "اختبر نفسك"</h2>
+      <div class="controls">
+        <select id="selfSubject">
+          <option value="all">جميع المواد المتاحة</option>
+          <option value="biology">الأحياء</option>
+          <option value="chemistry">الكيمياء</option>
+          <option value="physics">الفيزياء</option>
+          <option value="math">الرياضيات</option>
+        </select>
+        <label>المدة (دقائق): <input id="selfMinutes" type="number" value="5" min="1" max="120" style="width:75px;" /></label>
+        <button class="primary-btn" onclick="startCustomSelf()">ابدأ الاختبار</button>
+        <button class="secondary-btn" onclick="startMistakesQuiz()">🔁 تدرب على أخطائي (<span id="mistakesCount">0</span>)</button>
+      </div>
+    </div>
 
-        // --- 2. تنظيم تنوع الحياة (6 أسئلة) ---
-        {
-            question: "ما المصنف الذي يضم مجموعة من المخلوقات الحية المتشابهة في الشكل والتركيب والقادرة على التزاوج وإنتاج نسل خصب؟",
-            options: ["النوع", "الجنس", "الفصيلة", "الرتبة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "النوع هو أصغر مستويات التصنيف وأكثرها تحديداً، ويشترط قدرة أفراده على التزاوج وإنتاج نسل خصب."
-        },
-        {
-            question: "أي من الممالك التالية يضم مخلوقات حقيقية النوى، غير ذاتية التغذي، وجدارها الخلوي مكون من الكايتين؟",
-            options: ["الفطريات", "النباتات", "الطلائعيات", "البدائيات"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "تتميز مملكة الفطريات بوجود مادة الكايتين في جدارها الخلوي وهي مخلوقات حقيقية النوى غير ذاتية التغذي."
-        },
-        {
-            question: "وفقاً لقواعد كتابة الاسم العلمي في نظام التسمية الثنائية لكارلوس لينيوس، أي الصيغ التالية مكتوبة بشكل صحيح؟",
-            options: ["Homo sapiens", "homo Sapiens", "Homo Sapiens", "homo sapiens"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "يُكتب الاسم العلمي باللغة اللاتينية من كلمتين؛ الأولى اسم الجنس وتبدأ بحرف كبير، والثانية اسم النوع وأحرفها كلها صغيرة."
-        },
-        {
-            question: "المصطلح الذي يُستخدم بدلاً عن الشعبة في تصنيف النباتات والبكتيريا هو:",
-            options: ["القسم", "الطائفة", "الرتبة", "الفصيلة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "يستعمل علماء النبات والبكتيريا مصطلح (القسم) بدلاً من مصطلح (الشعبة) في التسلسل التصنيفي."
-        },
-        {
-            question: "عندما تُنظم مستويات التصنيف الثمانية من الأكبر إلى الأصغر، فإن المصنف الذي يمثل المستوى الثالث هو:",
-            options: ["الشعبة", "المملكة", "الطائفة", "الرتبة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "الترتيب من الأكبر للأصغر: 1- فوق المملكة، 2- المملكة، 3- الشعبة، 4- الطائفة، 5- الرتبة، 6- الفصيلة، 7- الجنس، 8- النوع."
-        },
-        {
-            question: "كم عدد الممالك حقيقية النوى في نظام التصنيف الحديث؟",
-            options: ["4 ممالك", "مملكتان", "3 ممالك", "6 ممالك"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "تنظيم تنوع الحياة",
-            explanation: "فوق مملكة حقيقية النوى تضم 4 ممالك: الطلائعيات، الفطريات، النباتات، والحيوانات (بينما البدائيات والبكتيريا بدائية النوى)."
-        },
+    <div id="teacherPanel" class="panel hidden">
+      <h2 style="margin-top:0;">بوابة المعلم: إنشاء اختبار وإرساله عبر واتساب</h2>
+      <div class="controls">
+        <input id="examTitle" type="text" placeholder="عنوان الاختبار" value="اختبار تحصيلي تجريبي" />
+        <select id="teacherExamType" onchange="handleTeacherTypeChange()">
+          <option value="timed">اختبار لمدة محددة</option>
+          <option value="comprehensive">اختبار تحصيلي شامل</option>
+        </select>
+        <select id="teacherSubject">
+          <option value="sim">تحصيلي شامل (مواد متعددة)</option>
+          <option value="biology">الأحياء</option>
+          <option value="chemistry">الكيمياء</option>
+          <option value="physics">الفيزياء</option>
+          <option value="math">الرياضيات</option>
+        </select>
+        <label>الوقت (دقائق): <input id="teacherMinutes" type="number" value="10" min="1" max="180" style="width:75px;" /></label>
+        <button class="primary-btn" onclick="generateWhatsAppLink()">توليد رابط وإرسال واتساب</button>
+      </div>
+      <div id="teacherLinkBox" class="explain hidden" style="margin-top:14px;"></div>
+    </div>
 
-        // --- 3. البكتيريا والفيروسات (7 أسئلة) ---
-        {
-            question: "تُستخدم صبغة جرام في المختبرات الطبية لتحديد نوع الجدار الخلوي للبكتيريا؛ فإذا تلون الجدار باللون الوردي الفاتح فإن البكتيريا:",
-            options: ["سالبة جرام وتحتوي كمية قليلة من الببتيدوجلايكان", "موجبة جرام وتحتوي طبقة سميكة من الببتيدوجلايكان", "بدائية تخلو من الببتيدوجلايكان تماماً", "مقاومة لجميع المضادات الحيوية"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "البكتيريا سالبة جرام تمتلك طبقة خارجية من الدهون وكمية قليلة من الببتيدوجلايكان فتظهر باللون الوردي الفاتح."
-        },
-        {
-            question: "وجود بكتيريا إشيرشيا كولاي (E. coli) في عينات المياه يُعد مؤشراً على:",
-            options: ["تلوث المياه بمياه الصرف الصحي", "نقاء المياه وصلاحيتها للشرب", "ارتفاع نسبة الأكسجين المذاب", "زيادة نسبة الأملاح المعدنية"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "تعيش بكتيريا إشيرشيا كولاي في أمعاء الإنسان وتُطرح مع الفضلات، لذا فوجودها في الماء يدل على تلوثه بمياه الصرف الصحي."
-        },
-        {
-            question: "ما التركيب الذي يميز الفيروسات الارتجاعية مثل فيروس نقص المناعة المكتسبة (HIV)؟",
-            options: ["وجود مادة RNA وإنزيم النسخ العكسي", "وجود مادة DNA مزدوجة الشريط", "قدرتها على التكاثر خارج خلايا العائل", "امتلاكها جداراً خلوياً من السليلوز"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "الفيروس الارتجاعي مادته الوراثية RNA ويستخدم إنزيم النسخ العكسي لتحويلها إلى DNA داخل خلية العائل."
-        },
-        {
-            question: "ما التركيب الذي يساعد الخلية البكتيرية على الالتصاق بالأسطح ويلعب دوراً في تبادل المادة الوراثية أثناء الاقتران؟",
-            options: ["الهديبات", "المحفظة", "الأسواط", "البلازميد"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "الهديبات تراكيب دقيقة تشبه الشعيرات تساعد البكتيريا على الالتصاق بالأسطح وتعمل كجسر لنقل المادة الوراثية خلال الاقتران."
-        },
-        {
-            question: "تُعد البريونات مسبباً خطيراً لأمراض الجهاز العصبي مثل جنون البقر، وتُعرّف البريونات بأنها:",
-            options: ["دقائق بروتينية معدية تسبب المرض", "فيروسات مادتها الوراثية RNA", "بكتيريا بدائية تعيش في البيئات القاسية", "طلائعيات متطفلة تنقلها الحشرات"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "البريون هو اختصار للدقيقة البروتينية المعدية، ويصيب الخلايا العصبية في الدماغ مسبباً انكماشها وانفجارها."
-        },
-        {
-            question: "افترض أن خلية بكتيرية سقطت على غذاء وكانت الظروف مناسبة وتنقسم كل 20 دقيقة؛ كم عدد الخلايا الناتجة بعد ساعتين؟",
-            options: ["64 خلية", "32 خلية", "16 خلية", "128 خلية"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "الساعتان = 120 دقيقة، وبقسمتها على 20 دقيقة نحصل على 6 انقسامات؛ فيكون عدد الخلايا = 2^6 = 64 خلية."
-        },
-        {
-            question: "تُكوّن بعض أنواع البكتيريا تركيباً مقاوماً للظروف البيئية القاسية كالجفاف والحرارة الشديدة يُسمى:",
-            options: ["البوغ الداخلي", "المحفظة", "الجدار الخلوي", "الرايبوسوم"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "البكتيريا والفيروسات",
-            explanation: "البوغ الداخلي خلية بكتيرية كامنة محاطة بغلاف صلب يحمي المادة الوراثية من الحرارة والجفاف والمواد الكيميائية."
-        },
+    <div id="quizPanel" class="panel hidden">
+      <h2 id="activeExamTitle" style="margin:0 0 10px;color:#0f172a;"></h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <span id="qBadge" class="badge"></span>
+          <span id="qYear" class="badge" style="background:#fef3c7;color:#92400e;"></span>
+        </div>
+        <div class="timer">الوقت المتبقي: <span id="timerText">00:00</span></div>
+      </div>
 
-        // --- 4. الطلائعيات (6 أسئلة) ---
-        {
-            question: "أي من الطلائعيات التالية تُستخدم جدرها الخلوية المكونة من السيليكا في تلميع الأسنان والفلزات؟",
-            options: ["الدياتومات", "السوطيات الدوارة", "اليوجلينات", "الهدبيات"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "تتكون جدر الدياتومات من مادة السيليكا القاسية، وعندما تموت تترسب في قاع المحيط وتُستخدم في تلميع الأسنان والفلزات."
-        },
-        {
-            question: "أي من الأمراض التالية ينتقل للإنسان عن طريق لدغة ذبابة تسي تسي؟",
-            options: ["مرض النوم الإفريقي", "مرض النوم الأمريكي (شاجاز)", "مرض الملاريا", "مرض الزحار الأميبي"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "تسبب طلائعيات التريبانوسوما مرض النوم الإفريقي وتنقله ذبابة تسي تسي، بينما ينقل البق (رديوفيد) مرض النوم الأمريكي."
-        },
-        {
-            question: "ما العضية الخلوية في البراميسيوم التي تطرد الماء الزائد خارج الخلية وتحافظ على الاتزان المائي؟",
-            options: ["الفجوة المنقبضة", "البقعة العينية", "النواة الصغيرة", "الأكياس الخيطية"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "تجمع الفجوات المنقبضة الماء الزائد الذي يدخل البراميسيوم بالخاصية الأسموزية وتطرده للخارج لمنع انفجار الخلية."
-        },
-        {
-            question: "تحدث ظاهرة المد الأحمر السامة في البحار نتيجة تكاثر أعداد هائلة من:",
-            options: ["السوطيات الدوارة", "الطحالب الحمراء", "اليوجلينات", "الطحالب البنية"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "تتكاثر السوطيات الدوارة بكثرة مسببة ظاهرة المد الأحمر وتفرز سموماً قاتلة تتراكم في القشريات والأسماك."
-        },
-        {
-            question: "أي من الطلائعيات التالية يُستخدم كمبيد حشري بيولوجي للقضاء على الحشرات الضارة بالمحاصيل؟",
-            options: ["الميكروسبوريديا", "المثقبات", "البلازموديوم", "الإنتاميبا"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "الميكروسبوريديا طلائعيات دقيقة تسبب أمراضاً للحشرات لذا تُستخدم تقنياً في صناعة المبيدات الحشرية."
-        },
-        {
-            question: "تُصنف الطلائعيات الشبيهة بالفطريات (مثل الفطر الغروي والبياض الزغبي) بعيداً عن مملكة الفطريات لأن جدارها الخلوي مكون من:",
-            options: ["السليلوز", "الكايتين", "الببتيدوجلايكان", "السيليكا"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الطلائعيات",
-            explanation: "يتركب الجدار الخلوي للطلائعيات الشبيهة بالفطريات من السليلوز بينما يتركب في الفطريات الحقيقية من الكايتين."
-        },
+      <div class="q-box">
+        <h3 id="qText" style="margin:12px 0;"></h3>
+        <div id="qOptions"></div>
+        <div id="qExplain" class="explain hidden"></div>
+      </div>
 
-        // --- 5. الفطريات (6 أسئلة) ---
-        {
-            question: "تُعد الأشنات مؤشراً حيوياً مهماً في البيئة لأنها:",
-            options: ["سريعة التأثر بملوثات الهواء وتدل على نقاء الجو", "تتكاثر بسرعة في البيئات شديدة التلوث", "تسبب أمراضاً تنفسية للإنسان", "تتطفل على جذور النباتات وتقتلها"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "المؤشر الحيوي مخلوق حساس للظروف البيئية المتغيرة، والأشنات تمتص الماء والغذاء من الهواء مباشرة فتتأثر سريعاً بالتلوث."
-        },
-        {
-            question: "تُسمى الفطريات الناقصة بهذا الاسم (مثل فطر البنسليوم) بسبب:",
-            options: ["عدم وجود مراحل تكاثر جنسي في دورة حياتها", "افتقار خيوطها الفطرية إلى الجدر الخلوية", "عدم قدرتها على تكوين الأبواغ اللاجنسية", "معيشتها المتطفلة دائماً على النباتات"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "سُميت الفطريات الناقصة بهذا الاسم لعدم ملاحظة أي تكاثر جنسي فيها حتى الآن."
-        },
-        {
-            question: "أي من الفطريات التالية وحيد الخلية ويتكاثر لاجنسياً عن طريق التبرعم؟",
-            options: ["الخميرة", "المشروم (عيش الغراب)", "عفن الخبز", "الكمأة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "فطر الخميرة من الفطريات الكيسية وحيدة الخلية ويتكاثر لاجنسياً بالتبرعم ويُستخدم في صناعة الخبز."
-        },
-        {
-            question: "تساعد الفطريات الجذرية النباتات على النمو بشكل أفضل عن طريق:",
-            options: ["زيادة مساحة سطح الجذور لامتصاص الماء والأملاح المعدنية", "تثبيت النيتروجين الجوي مباشرة", "القيام بعملية البناء الضوئي بدلاً من الأوراق", "إنتاج هرمونات تمنع تساقط الأوراق"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "تنشأ علاقة تكافل بين الفطريات وجذور النباتات حيث تزيد الخيوط الفطرية من امتصاص الماء والأملاح مقابل حصولها على السكريات."
-        },
-        {
-            question: "تتميز شعبة الفطريات اللزجة المختلطة (المائية) عن بقية شعب الفطريات بإنتاجها:",
-            options: ["أبواغ سوطية قادرة على الحركة في الماء", "أجسام ثمرية كبيرة تشبه المظلة", "خيوط فطرية مقسمة بحواجز من السليلوز", "مضادات حيوية تقضي على الفيروسات"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "الفطريات اللزجة المختلطة هي الفطريات الوحيدة التي تنتج أبواغاً سوطية وتعيش غالباً في الماء."
-        },
-        {
-            question: "وحدة البناء الأساسية في جسم الفطريات عديدة الخلايا هي خيوط دقيقة تُسمى:",
-            options: ["الخيوط الفطرية (الهيفات)", "أشباه الجذور", "الحوافظ البوغية", "الأجسام الثمرية"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الفطريات",
-            explanation: "تتكون الفطريات عديدة الخلايا من سلاسل خلايا خيطية تُسمى الخيوط الفطرية (الهيفات) وتتجمع لتكون الغزل الفطري."
-        },
+      <div class="controls">
+        <button class="primary-btn" onclick="nextQuestion()">السؤال التالي</button>
+        <button class="secondary-btn" onclick="finishQuiz()">إنهاء وعرض النتيجة</button>
+      </div>
+    </div>
 
-        // --- 6. مدخل إلى الحيوانات (6 أسئلة) ---
-        {
-            question: "تتميز شعبة الإسفنجيات عن بقية شعب المملكة الحيوانية بأنها:",
-            options: ["عديمة التناظر ولا تمتلك أنسجة أو أعضاء", "ذات تناظر شعاعي وتجويف معوي وعائي", "ذات تناظر جانبي وتجويف جسمي كاذب", "ثانوية الفم وحقيقية التجويف الجسمي"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "الإسفنجيات هي أبسط الحيوانات، وتتميز بأنها عديمة التناظر وتفتقر إلى الأنسجة والأعضاء والأجهزة."
-        },
-        {
-            question: "أي من المخلوقات الحية التالية يُعد من المخلوقات حقيقية التجويف الجسمي وثانوية الفم؟",
-            options: ["شوكيات الجلد والحبليات", "الرخويات والمفصليات", "الديدان الحلقية والديدان المفلطحة", "الديدان الأسطوانية والدوارات"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "شوكيات الجلد والحبليات هما الشعبتان الوحيدتان اللتان تتكون فيهما فتحة الشرج من أول فتحة في الجاسترولا (ثانوية الفم)."
-        },
-        {
-            question: "في المراحل المبكرة من النمو الجنيني للحيوانات، تتكون كرة ممتلئة بسائل تُسمى:",
-            options: ["البلاستيولا", "الجاسترولا", "التوتة (الموريولا)", "الزيجوت"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "تنقسم اللاقحة لتكوّن التوتة (الموريولا) المصمتة، ثم تتحول إلى البلاستيولا وهي كرة من الخلايا ممتلئة بسائل."
-        },
-        {
-            question: "ما الطبقة الجنينية في الجاسترولا التي ينمو منها الجهاز العصبي والجلد؟",
-            options: ["الطبقة الخارجية", "الطبقة الوسطى", "الطبقة الداخلية", "فتحة الجاسترولا"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "تتخصص الطبقة الخارجية في الجاسترولا لتكوين الجلد والأنسجة العصبية، بينما تكوّن الوسطى العضلات والداخلية القناة الهضمية."
-        },
-        {
-            question: "تستخرج مادة هيدروكسي أباتيت (فوسفات الكالسيوم) التي تُستخدم في العمليات الجراحية لإعادة بناء عظام الوجه والفك من:",
-            options: ["المرجان", "الإسفنج", "قنديل البحر", "الهيدرا"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "يُستفاد من المرجان (من شعبة اللاسعات) طبياً باستخراج مادة هيدروكسي أباتيت لإعادة بناء العظام."
-        },
-        {
-            question: "التكاثر الذي تنتج فيه الإناث بيوضاً تصبح أفراداً جدداً دون حدوث تلقيح (كما في نحل العسل) يُسمى:",
-            options: ["التكاثر العذري", "التبرعم", "التجزؤ", "التجدد"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "مدخل إلى الحيوانات",
-            explanation: "التكاثر العذري هو نوع من التكاثر اللاجنسي تنتج فيه الأنثى بيوضاً تنمو إلى أفراد دون إخصاب."
-        },
+    <div id="resultPanel" class="panel hidden">
+      <h2 style="margin-top:0;">نتيجة الاختبار</h2>
+      <p id="scoreSummary" style="font-size:1.1rem;font-weight:700;"></p>
+      <div id="subjectBreakdown"></div>
+      <div class="controls">
+        <button class="primary-btn" onclick="startMistakesQuiz()">🔁 إعادة الاختبار في الأخطاء</button>
+        <button class="secondary-btn" onclick="resetHome()">العودة للرئيسية</button>
+      </div>
+    </div>
+  </div>
 
-        // --- 7. الديدان والرخويات (7 أسئلة) ---
-        {
-            question: "أي من طوائف الديدان الأسطوانية التالية لا يمكن اكتشاف الإصابة بها عن طريق تحليل البراز؟",
-            options: ["ديدان الفيلاريا", "ديدان الإسكارس", "الديدان الدبوسية", "الديدان الخطافية"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "تعيش ديدان الفيلاريا المسببة لداء الفيل في الجهاز الليمفي للإنسان وليس في القناة الهضمية، لذا لا تظهر في تحليل البراز."
-        },
-        {
-            question: "تعتمد الرخويات سريعة الحركة كالأخطبوط والحبار في حركتها السريعة تحت الماء على:",
-            options: ["الدفع النفاث عبر السيفون", "القدم العضلية للزحف", "الأقدام الأنبوبية", "الأهداب الخارجية"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "يسحب الأخطبوط والحبار الماء إلى تجويف العباءة ثم يضخه بقوة عبر أنبوب السيفون للاندفاع السريع."
-        },
-        {
-            question: "ما التركيب المسؤول عن التخلص من الماء الزائد والفضلات في الديدان المفلطحة مثل البلاناريا؟",
-            options: ["الخلايا اللهبية", "النفريديا", "أنابيب ملبيجي", "الفجوة المنقبضة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "تمتلك الديدان المفلطحة جهازاً إخراجياً بسيطاً يتكون من شبكة قنوات تنتهي بخلايا لهبية مزودة بأهداب تطرد الماء الزائد والفضلات."
-        },
-        {
-            question: "تصيب دودة الشستوسوما (البلهارسيا) الإنسان عندما:",
-            options: ["تخترق يرقاتها جلد الإنسان في المياه العذبة الملوثة", "يتناول لحم البقر غير المطبوخ جيداً", "يتعرض للدغة بعوضة الأنوفليس", "يستنشق أبواغها في الهواء الملوث"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "تخرج يرقات الشستوسوما المذنبة من القواقع إلى المياه العذبة وتخترق جلد الإنسان العاري لتصل إلى أوردة الجهاز الهضمي."
-        },
-        {
-            question: "أي من الديدان الأسطوانية التالية تصيب الأطفال غالباً وتضع أنثاها البيض ليلاً حول فتحة الشرج؟",
-            options: ["الديدان الدبوسية", "الديدان الخطافية", "ديدان الفيلاريا", "الديدان الشعرية"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "تعيش أنثى الدودة الدبوسية في أمعاء الإنسان وتنتقل ليلاً لوضع بيوضها حول فتحة الشرج مما يسبب حكة شديدة."
-        },
-        {
-            question: "ما التركيب الذي يحيط بالأعضاء الداخلية في الرخويات ويفرز كربونات الكالسيوم لتكوين الصدفة؟",
-            options: ["العباءة", "الطاحنة", "القدم العضلية", "السرج"],
-            correctIndex: 0,
-            year: "1445",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "العباءة هي غشاء يحيط بالأعضاء الداخلية للرخويات ويفرز كربونات الكالسيوم المكونة للصدفة كما في المحار والحلزون."
-        },
-        {
-            question: "تُستخدم ديدان العلق الطبي (من طائفة الهيرودينا) في الطب الحديث بعد العمليات الجراحية لأنها:",
-            options: ["تفرز مواد تمنع تجلط الدم وتحافظ على سريانه", "تلتهم الخلايا البكتيرية في الجروح", "تفرز مضادات حيوية طبيعية", "تساعد في التئام العظام المكسورة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "الديدان والرخويات",
-            explanation: "يحتوي لعاب العلق الطبي على مواد كيميائية مانعة لتخثر الدم مما يساعد على استمرار تدفق الدم في الأنسجة المزروعة حديثاً."
-        },
+  <script>
+    const QUESTIONS = [
+      // الأحياء
+      { id: 1, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1445 هـ", text: "أي التراكيب التالية توجد في الخلايا النباتية ولا توجد في الخلايا الحيوانية؟", options: ["الميتوكندريا", "الجدار الخلوي", "الرايبوسومات", "الغشاء البلازمي"], answer: 1, explain: "الجدار الخلوي يحيط بالخلية النباتية ويوفر لها دعامة وشكلًا محددًا." },
+      { id: 2, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1446 هـ", text: "أي مجموعة من اللافقاريات تتميز بوجود جهاز وعائي مائي وأقدام أنبوبية؟", options: ["المفصليات", "الرخويات", "شوكيات الجلد", "الديدان الحلقية"], answer: 2, explain: "شوكيات الجلد تمتلك جهازًا وعائيًا مائيًا وأقدامًا أنبوبية تساعد في الحركة والتغذية." },
+      { id: 3, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1445 هـ", text: "أي جزء من الزهرة ينتج حبوب اللقاح؟", options: ["الميسم", "المتوك", "المبيض", "القلم"], answer: 1, explain: "المتوك هو الجزء المسؤول عن إنتاج حبوب اللقاح في السداة." },
 
-        // --- 8. المفصليات (6 أسئلة) ---
-        {
-            question: "يتم الإخراج والحفاظ على التوازن المائي في معظم المفصليات بواسطة أنابيب ملبيجي، باستثناء القشريات التي تستخدم:",
-            options: ["النفريديا", "الخلايا اللهبية", "الفجوات المنقبضة", "القصبات الهوائية"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "تتخلص المفصليات من فضلاتها عبر أنابيب ملبيجي المتصلة بالأمعاء، بينما تستخدم القشريات النفريديا."
-        },
-        {
-            question: "أي من الحشرات التالية يمر بتحول غير كامل (بيضة ← حورية ← حشرة بالغة)؟",
-            options: ["الجراد", "الفراش", "النحل", "الخنفساء"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "التحول غير الكامل يمر بثلاث مراحل فقط دون مرحلة العذراء، ومن أمثلته الجراد والنمل الأبيض واليعسوب."
-        },
-        {
-            question: "تُفرز المفصليات كالنمل مواد كيميائية للتواصل والتأثير في سلوك الأفراد الأخرى من النوع نفسه، وتُسمى هذه المواد:",
-            options: ["الفرمونات", "الإنزيمات", "الهرمونات", "الأنتيجينات"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "الفرمونات مواد كيميائية تفرزها الحيوانات خارج أجسامها للتواصل وتحديد مسارات الغذاء أو التزاوج."
-        },
-        {
-            question: "ما العضو التنفسي الذي تستخدمه العناكب لتبادل الغازات؟",
-            options: ["الرئات الكتبية", "القصبات الهوائية", "الخياشيم", "الجلد الرطب"],
-            correctIndex: 0,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "تتنفس العنكبيات بواسطة الرئات الكتبية التي تتكون من صفائح رقيقة تشبه صفحات الكتاب لزيادة مساحة سطح تبادل الغازات."
-        },
-        {
-            question: "تتميز طائفة مزدوجة الأرجل (ذوات الأرجل الألف) عن خطافيات الأرجل (ذوات الأرجل المئة) بأن لها:",
-            options: ["زوجين من الأرجل متصلين بكل قطعة من البطن وتتحرك ببطء", "زوجاً واحداً من الأرجل في كل قطعة بطنية وتتحرك بسرعة", "ثلاثة أزواج من الأرجل على الصدر فقط", "خمسة أزواج من الأرجل للمشي والسباحة"],
-            correctIndex: 0,
-            year: "1447",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "تُسمى ذوات الأرجل الألف بمزدوجة الأرجل لأن كل قطعة في منطقة البطن يتصل بها زوجان من الأرجل، وتتغذى على النباتات المتحللة."
-        },
-        {
-            question: "أي من الحشرات التالية تمتلك أجزاء فم أنبوبية ملتفة تلائم امتصاص رحيق الأزهار والسوائل؟",
-            options: ["الفراش والعث", "البعوض والبق", "الجراد والخنافس", "الذباب المنزلي"],
-            correctIndex:3,
-            year: "1446",
-            subject: "أحياء 1",
-            lesson: "المفصليات",
-            explanation: "يمتلك الفراش والعث أنبوباً طويلاً يمتد لامتصاص السوائل والرحيق ثم يلتف تحت الرأس عند عدم الاستخدام."
-        },
-            {
-        question: "قام باحث أحياء بدراسة الهندسة الزراعية لبعض النباتات وإمكانية مقاومتها للحشرات والأمراض، فإن هذا الباحث يعمل على:",
-        options: ["تحسين الزراعة", "حماية البيئة", "البحث في الأمراض", "دراسة الأنواع"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "تطبيق الهندسة الوراثية والزراعية لإنتاج نباتات مقاومة للأمراض والآفات يندرج ضمن دور علماء الأحياء في تحسين الزراعة."
-    },
-    {
-        question: "أول من كتب وصفاً علمياً دقيقاً لمرضي الحصبة والجدري هو العالم المسلم:",
-        options: ["أبو بكر الرازي", "ابن سينا", "ابن البيطار", "تشارلز درو"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "أبو بكر الرازي هو أول من فرّق سريرياً ووصف مرضي الحصبة والجدري في كتابه الشهير (الجدري والحصبة)."
-    },
-    {
-        question: "من هو مؤلف كتاب (المغني في الأدوية المفردة) في علم النبات والصيدلة؟",
-        options: ["ابن البيطار", "ابن سينا", "أبو بكر الرازي", "ابن النفيس"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "العالم الأندلسي ابن البيطار ألف كتاب (المغني في الأدوية المفردة) وكتاب (الجامع لمفردات الأدوية والأغذية)."
-    },
-    {
-        question: "أي الحالات الآتية تحدث للإنسان وتُعد مثالاً للوصول إلى الاتزان الداخلي؟",
-        options: ["إفراز العرق لخفض درجة حرارة الجسم", "زيادة كتلة الجسم ليصبح بالغاً", "إنتاج نسل قادر على التزاوج", "تغيير لون الجلد تحت الشمس"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الاتزان الداخلي هو تنظيم الظروف الداخلية للفرد (مثل درجة الحرارة ونسبة الماء) للحفاظ على حياته، وإفراز العرق يخفض حرارة الجسم."
-    },
-    {
-        question: "انخفاض مفاجئ في درجة حرارة الهواء جعلك تشعر بقشعريرة، أي العبارات التالية صحيح؟",
-        options: ["انخفاض الحرارة مثير والقشعريرة استجابة", "انخفاض الحرارة استجابة والقشعريرة مثير", "انخفاض الحرارة مثير والقشعريرة مثير", "انخفاض الحرارة استجابة والقشعريرة استجابة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "المثير هو أي شيء يسبب ردة فعل للمخلوق الحي (انخفاض الحرارة)، والاستجابة هي ردة فعل المخلوق الحي (القشعريرة)."
-    },
-    {
-        question: "تنظيم الظروف الداخلية للفرد من أجل الحفاظ على حياته يُطلق عليه:",
-        options: ["الاتزان الداخلي", "النمو", "التأقلم", "التكيف"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الاتزان الداخلي هو قدرة المخلوق الحي على إبقاء بيئته الداخلية مستقرة رغم تغير الظروف الخارجية."
-    },
-    {
-        question: "ما هو الترتيب الصحيح لمستويات التعضي (التنظيم) الذي ينتج عنه مخلوق حي معقد؟",
-        options: ["خلايا، أنسجة، أعضاء، أجهزة", "أعضاء، أجهزة، أنسجة، خلايا", "خلايا، أنسجة، أجهزة، أعضاء", "أنسجة، أعضاء، خلايا، أجهزة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الخلية هي وحدة البناء، ومجموعة الخلايا تكوّن نسيجاً، والأنسجة تكوّن عضواً، والأعضاء تكوّن جهازاً، والأجهزة تكوّن المخلوق الحي."
-    },
-    {
-        question: "نبات في غابة مطيرة له القدرة على طرد الماء الزائد إلى الخارج عبر قمم أوراقه المدببة، تُعد هذه الصفة:",
-        options: ["تكيفاً", "حاجة إلى الطاقة", "استجابة لمثير", "نمواً وتطوراً"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "التكيف هو أي صفة موروثة ناتجة عن تغير في تركيب جسم المخلوق الحي لملاءمة الوظيفة والبيئة التي يعيش فيها."
-    },
-    {
-        question: "تتكيف النباتات الصحراوية مع قلة الماء بتحور أوراقها إلى ما يلي ما عدا:",
-        options: ["زيادة مساحة سطح الورقة", "وجود ثغور في تجاويف غائرة", "التفاف الأوراق", "قلة عدد الثغور"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "زيادة مساحة سطح الورقة تزيد من فقدان الماء بالنتح؛ لذا تتحور أوراق النباتات الصحراوية إلى أشواك أو تقل مساحتها."
-    },
-    {
-        question: "أي العبارات الآتية تصف التكيف بشكل علمي دقيق؟",
-        options: ["خصائص موروثة استجابة لعوامل بيئية", "تغير مؤقت في السلوك استجابة لمؤثر", "تغير في الحجم يحدث مع تقدم العمر", "قدرة الفرد على إنتاج نسل خصب"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "التكيف صفة وراثية تنتقل عبر الأجيال وتساعد النوع على البقاء والتكاثر في بيئته."
-    },
-    {
-        question: "أي المخلوقات الآتية لا ينطبق عليه مفهوم النوع البيولوجي في إنتاج نسل خصب عند تزاوج أبويه؟",
-        options: ["البغل", "الحصان العربي", "القط المنزلي", "الذئب الرمادي"],
-        correctIndex: 0,
-        year: "تدريبي",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "البغل ناتج عن تزاوج نوعين مختلفين (الحمار والفرس) لذلك يكون عقيماً غير قادر على إنتاج نسل خصب."
-    },
-    {
-        question: "في رحلة علمية لإحدى المستنقعات المائية شاهد الطلاب أنواعاً من الضفادع وأخذوا صوراً مختلفة لها، هذه الطريقة العلمية تسمى:",
-        options: ["الملاحظة", "الفرضية", "الاستنتاج", "التجربة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الملاحظة هي طريقة مباشرة لجمع المعلومات بشكل منظم باستخدام الحواس وأدوات التسجيل والتصوير."
-    },
-    {
-        question: "عندما يقوم باحث بدراسة وقراءة حول موضوع معين، ثم يعرض نتائجه على علماء آخرين ليقوموا بتجربتها والتأكد من صحتها، تُسمى هذه العملية:",
-        options: ["مراجعة الأقران", "الفرضية", "الاستنتاج", "المتغير التابع"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "مراجعة الأقران هي عملية فحص طرائق البحث ونتائجه من قِبل علماء متخصصين في المجال نفسه قبل نشرها واعتمادها."
-    },
-    {
-        question: "اعتقد العالم ألكسندر فلمنج أن فطر البنسيليوم يفرز مادة تقتل البكتيريا، هذا الاعتقاد قبل اختباره يُعد:",
-        options: ["فرضية", "ملاحظة", "استنتاجاً", "قانوناً علمياً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الفرضية هي تفسير قابل للاختبار؛ وفلمنج وضع تفسيراً أولياً لتثبيط نمو البكتيريا حول الفطر ثم اختبره بالتجربة."
-    },
-    {
-        question: "عند دراسة أثر إضافة الغذاء على تكاثر طيور النورس، قُسمت العينة إلى مجموعتين: الأولى تُركت تحصل على غذائها كالمعتاد والثانية أُعطيت مزيداً من الغذاء، أي العبارات ينطبق على التجربة؟",
-        options: ["المجموعة الأولى ضابطة والثانية تجريبية", "المجموعة الأولى تجريبية والثانية ضابطة", "المجموعة الأولى تعرضت لمتغير مستقل", "الغذاء المضاف متغير تابع"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "المجموعة الضابطة تُستخدم للمقارنة ولا تتعرض للعامل المختبَر (الأولى)، بينما المجموعة التجريبية تتعرض للمتغير المستقل (الثانية)."
-    },
-    {
-        question: "لدينا نبتتان: الأولى يُضاف إليها الماء مرة في الأسبوع، والثانية ثلاث مرات في الأسبوع. يُعتبر الماء في هذه التجربة:",
-        options: ["متغيراً مستقلاً", "متغيراً تابعاً", "مجموعة ضابطة", "ثابتاً"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "المتغير المستقل هو العامل الذي يغيّره الباحث عمداً لاختبار أثره (كمية أو عدد مرات الري بالماء)."
-    },
-    {
-        question: "في تجربة إطعام حيوان كمية غذاء إضافية لرؤية مدى تأثيرها على القدرة على التفكير، ما هو العامل التابع؟",
-        options: ["القدرة على التفكير", "كمية الغذاء الإضافي", "نوع الغذاء الإضافي", "الفترة الزمنية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "المتغير التابع هو العامل الذي يُقاس في التجربة وينتج عن تغيير المتغير المستقل (القدرة على التفكير)."
-    },
-    {
-        question: "في تجربة على نباتين (أ) و(ب) توفرت لهما نفس الظروف عدا تغطية النبات (أ) بكيس أسود، فضعف نموه ونما (ب) جيداً، ما المتغير المستقل؟",
-        options: ["ضوء الشمس", "تغير نمو النبات", "التربة والماء", "الفترة الزمنية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "تغطية النبات بالكيس الأسود منع عنه ضوء الشمس؛ لذا فإن ضوء الشمس هو العامل الذي تم تغييره (المتغير المستقل)."
-    },
-    {
-        question: "تفسير ظاهرة طبيعية بناءً على مشاهدات واستقصاءات مدعومة بالأدلة والتجارب مع مرور الزمن يُعبر عن:",
-        options: ["النظرية", "الفرضية", "الاستنتاج", "القانون العلمي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "النظرية تفسير علمي شامل لظاهرة طبيعية مدعوم بعدد كبير من الملاحظات والأدلة التجريبية عبر الزمن (مثل نظرية الخلية)."
-    },
-    {
-        question: "جملة (المادة لا تفنى ولا تُستحدث من العدم ولكن تتحول من شكل إلى آخر) تمثل:",
-        options: ["قانوناً علمياً", "نظرية علمية", "فرضية", "استنتاجاً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "القانون العلمي يصف علاقة أو قاعدة ثابتة في الطبيعة دون أن يفسر سبب حدوثها، مثل قانون حفظ المادة."
-    },
-    {
-        question: "أجرى أحد العلماء دراسة علمية على حيوان الباندا، أي الوحدات التالية يستخدمها لوصف البيانات الكمية لكتلته؟",
-        options: ["الكيلوجرام", "اللتر", "البوصة", "المول"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "البيانات الكمية تُقاس بوحدات النظام الدولي المتري (SI)، ووحدة قياس الكتلة هي الكيلوجرام (kg)."
-    },
-    {
-        question: "أي مما يلي يصف العبارة العلمية التالية: (طول الضفدع 4 سنتيمترات)؟",
-        options: ["بيانات كمية", "بيانات وصفية", "مجموعة ضابطة", "استنتاج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "البيانات الكمية هي معلومات رقمية تُجمع عن طريق القياس والعد (مثل الطول 4 سم)."
-    },
-    {
-        question: "أي من الأسئلة الآتية يُعد سؤالاً غير علمي ولا يمكن اختباره بالطريقة العلمية؟",
-        options: ["من أفضل العلماء في التاريخ؟", "لماذا يطفو الثلج فوق الماء؟", "كيف تتواصل قردة الشمبانزي؟", "لماذا ترتفع درجة حرارة المحيط؟"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الأسئلة التي تعتمد على الآراء الشخصية والقيم الجمالية أو التفضيل لا تخضع للاختبار التجريبي فتُعد أسئلة غير علمية."
-    },
-    {
-        question: "عند تمثيل بيانات تجربة أثر التركيز الملحي على نسبة إنبات البذور بيانياً، على أي محور يُوضع المتغير المستقل (التركيز الملحي)؟",
-        options: ["المحور الأفقي (X)", "المحور الرأسي (Y)", "داخل مفتاح الرسم", "في عنوان الرسم فقط"],
-        correctIndex: 0,
-        year: "تدريبي",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "في الرسوم البيانية العلمية يُوضع دائماً المتغير المستقل على المحور الأفقي (S/X) والمتغير التابع على المحور الرأسي (Y)."
-    },
-    {
-        question: "قام باحث بمراقبة الخفاش وتفحّص خصائصه، وبعد تحليل المعلومات قرر أنه من الثدييات وليس من الطيور؛ هذا القرار يُسمى:",
-        options: ["استنتاجاً", "ملاحظة", "فرضية", "ثابتاً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "دراسة الحياة",
-        explanation: "الاستنتاج هو افتراض أو حكم مبني على خبرة سابقة وملاحظات وتحليل للبيانات التي جُمعت."
-    },
-            {
-        question: "ما الاسم العلمي الصحيح لنبات البرتقال وفق قواعد التسمية الثنائية؟",
-        options: ["Citrus sinensis", "citrus sinensis", "Citrus Sinensis", "citrus Sinensis"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "قواعد التسمية الثنائية للينيوس تشترط أن يبدأ الحرف الأول من اسم الجنس بحرف كبير (Citrus) وتكون بقية حروف الجنس واسم النوع كلها صغيرة (sinensis) وتُكتب بخط مائل."
-    },
-    {
-        question: "إذا كان الاسم الشائع لطائر هو القبرة، فما الطريقة الصحيحة لكتابة اسمه العلمي؟",
-        options: ["Alauda arvensis", "alauda arvensis", "Alauda Arvensis", "alauda Arvensis"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "يُكتب الحرف الأول من اسم الجنس كبيراً (Alauda) واسم النوع كله بأحرف صغيرة (arvensis)."
-    },
-    {
-        question: "التسمية الثنائية تعطي كل مخلوق حي اسماً علمياً مكوناً من جزأين هما:",
-        options: ["الجنس والنوع", "الفصيلة والرتبة", "المملكة والشعبة", "الجنس والطائفة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "وضع العالم كارلوس لينيوس نظام التسمية الثنائية بحيث يتكون الاسم العلمي من اسم الجنس أولاً ثم اسم النوع ثانياً."
-    },
-    {
-        question: "صنف العالم كارلوس لينيوس المخلوقات الحية في نظامه بناءً على:",
-        options: ["الشكل الخارجي والسلوك", "العلاقات الوراثية وتسلسل DNA", "تركيب الجدار الخلوي", "عدد الخلايا وطريقة التغذية فقط"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "اعتمد لينيوس في تصنيفه على الصفات المظهرية (الشكل الخارجي) والسلوك والبيئة التي يعيش فيها المخلوق."
-    },
-    {
-        question: "ما المصطلح التصنيفي الذي يُستخدم بدلاً من (الشعبة) في تصنيف النباتات والبكتيريا؟",
-        options: ["القسم", "الطائفة", "الرتبة", "الفصيلة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "يستخدم علماء النبات والبكتيريا مصطلح (القسم Division) بدلاً من مصطلح (الشعبة Phylum) المستخدم في الحيوانات."
-    },
-    {
-        question: "أي من المخلوقات الآتية يقع تصنيفه الأساسي تحت مسمى (قسم) بدلاً من شعبة؟",
-        options: ["شجرة البلوط", "الإنسان", "قنديل البحر", "الدب الآسيوي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "شجرة البلوط من النباتات، ويُستخدم مصطلح (القسم) في تصنيف النباتات والبكتيريا."
-    },
-    {
-        question: "ما الترتيب الصحيح للمستويات التصنيفية الثمانية من الأكبر إلى الأصغر؟",
-        options: ["فوق مملكة - مملكة - شعبة - طائفة - رتبة - فصيلة - جنس - نوع", "فوق مملكة - مملكة - شعبة - طائفة - رتبة - فصيلة - نوع - جنس", "فوق مملكة - مملكة - طائفة - شعبة - فصيلة - رتبة - جنس - نوع", "مملكة - فوق مملكة - شعبة - طائفة - رتبة - فصيلة - جنس - نوع"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "تتدرج مستويات التصنيف من الأكثر شمولاً إلى الأكثر تحديداً: فوق مملكة، مملكة، شعبة، طائفة، رتبة، فصيلة، جنس، نوع."
-    },
-    {
-        question: "عندما تُنظم مستويات التصنيف الثمانية من الأكبر إلى الأصغر، فإن المصنف الذي يمثل المستوى الثالث هو:",
-        options: ["الشعبة", "الطائفة", "المملكة", "الرتبة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "المستوى الأول فوق المملكة، والثاني المملكة، والثالث الشعبة (أو القسم في النباتات)."
-    },
-    {
-        question: "أي المصنفات التالية يضم مملكة واحدة أو أكثر وهو أوسع مستويات التصنيف؟",
-        options: ["فوق المملكة", "الشعبة", "الطائفة", "الفصيلة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "فوق المملكة (Domain) هو أوسع وأكبر المصنفات ويضم مملكة واحدة أو أكثر."
-    },
-    {
-        question: "يُسمى المصنف الذي يتكون من أجناس متشابهة ومتقاربة:",
-        options: ["الفصيلة", "الرتبة", "الطائفة", "الشعبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "الفصيلة (العائلة) تضم أجناساً متشابهة، مثل الفصيلة الدبية أو الفصيلة السنورية."
-    },
-    {
-        question: "في الهرم التصنيفي للحيوانات، يتماثل الثعلب والبقرة في جميع المستويات التالية ما عدا:",
-        options: ["الرتبة", "الطائفة", "الشعبة", "المملكة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "كلاهما يتبع المملكة الحيوانية، وشعبة الحبليات، وطائفة الثدييات، لكنهما يختلفان في الرتبة (الثعلب آكل لحوم والبقرة مزدوجة الحوافر)."
-    },
-    {
-        question: "في التصنيف الحديث، عند أي مستوى تصنيفي ينفصل القط المنزلي (Felis catus) عن الثعلب (Canis latrans)؟",
-        options: ["الفصيلة", "الرتبة", "الطائفة", "الشعبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "القط والثعلب ينتميان إلى نفس الرتبة (آكلات اللحوم) ثم ينفصلان عند مستوى الفصيلة (القطية مقابل الكلبية)."
-    },
-    {
-        question: "مجموعة من المخلوقات الحية المتشابهة في الشكل والتركيب والقادرة على التزاوج فيما بينها وإنتاج نسل خصب تُسمى:",
-        options: ["النوع", "الجنس", "الفصيلة", "الرتبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "النوع هو أصغر وحدة تصنيفية أساسية ويمثل أفراداً قادرين على التزاوج وإنتاج أفراد خصبة في الظروف الطبيعية."
-    },
-    {
-        question: "يُسمى علم الأحياء الذي يهتم بتحديد المخلوقات الحية وتسميتها وتصنيفها بناءً على صفاتها والعلاقات الطبيعية بينها:",
-        options: ["علم التصنيف", "علم البيئة", "علم الوراثة", "علم السلالات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "علم التصنيف (Taxonomy) هو فرع الأحياء المختص بتسمية المخلوقات الحية وتصنيفها في مجموعات منظمة."
-    },
-    {
-        question: "في التصنيف الحديث للمخلوقات الحية، ما عدد فوق الممالك وعدد الممالك على الترتيب؟",
-        options: ["3 فوق ممالك و6 ممالك", "2 فوق مملكة و5 ممالك", "3 فوق ممالك و5 ممالك", "4 فوق ممالك و6 ممالك"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "يُقسم التصنيف الحديث المخلوقات إلى 3 فوق ممالك (البدائيات، البكتيريا، حقيقية النوى) و6 ممالك."
-    },
-    {
-        question: "تُصنف المخلوقات الحية في التصنيف الحديث إلى ثلاث فوق ممالك بناءً على:",
-        options: ["نوع الخلية والتركيب", "طريقة الحركة فقط", "الحجم واللون", "البيئة المائية أو اليابسة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "يعتمد تقسيم فوق الممالك على نوع الخلية (بدائية أم حقيقية النوى) والتركيب الكيميائي للجدار الخلوي والغشاء البلازمي."
-    },
-    {
-        question: "كم عدد الممالك بدائية النواة وكم عدد الممالك حقيقية النواة في التصنيف الحديث؟",
-        options: ["مملكتان بدائية النواة و4 ممالك حقيقية النواة", "مملكة واحدة بدائية النواة و5 ممالك حقيقية النواة", "3 ممالك بدائية النواة و3 ممالك حقيقية النواة", "4 ممالك بدائية النواة ومملكتان حقيقية النواة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "المملكتان بدائيتا النواة هما (البدائيات والبكتيريا)، والممالك الأربع حقيقية النواة هي (الطلائعيات، الفطريات، النباتات، الحيوانات)."
-    },
-    {
-        question: "مخلوقات حقيقية النوى عديدة الخلايا غير ذاتية التغذية وتفتقر خلاياها إلى الجدار الخلوي:",
-        options: ["الحيوانات", "النباتات", "الفطريات", "البدائيات"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "أفراد مملكة الحيوانات حقيقية النوى، عديدة الخلايا، غير ذاتية التغذي، ولا تحتوي خلاياها على جدار خلوي."
-    },
-    {
-        question: "أي الممالك التالية لا تُصنف مخلوقاتها إطلاقاً ضمن ذاتية التغذي (لا يصنع أي فرد منها غذاءه بنفسه)؟",
-        options: ["الفطريات", "الطلائعيات", "البكتيريا", "البدائيات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "جميع أفراد مملكة الفطريات ومملكة الحيوانات غير ذاتية التغذية تماماً، بينما تضم البكتيريا والبدائيات والطلائعيات أنواعاً ذاتية التغذي."
-    },
-    {
-        question: "إذا فحصت خلية تحت المجهر ووجدت لها جداراً خلوياً مكوناً من السليلوز، فإنها خلية:",
-        options: ["نباتية (مثل البرتقال)", "حيوانية (مثل القط)", "فطرية (مثل المشروم)", "بكتيرية (مثل السالمونيلا)"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "يتركب الجدار الخلوي في النباتات من السليلوز، وفي الفطريات من الكايتين، وفي البكتيريا من الببتيدوجلايكان، بينما تفتقر الحيوانات للجدار الخلوي."
-    },
-    {
-        question: "التركيب الأساسي الذي يختلف فيه الجدار الخلوي للفطريات عن الجدار الخلوي للنباتات هو وجود مادة:",
-        options: ["الكايتين", "السليلوز", "الببتيدوجلايكان", "البكتين"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "جدار الخلية الفطرية يتكون من الكايتين، بينما جدار الخلية النباتية يتكون من السليلوز."
-    },
-    {
-        question: "أي المخلوقات الآتية يُصنف ضمن مملكة البدائيات (البكتيريا القديمة)؟",
-        options: ["مخلوق بدائي النواة لا يملك ببتيدوجلايكان في جداره الخلوي", "مخلوق بدائي النواة يحتوي جداره على ببتيدوجلايكان", "مخلوق حقيقي النواة وحيد الخلية له سوط", "مخلوق حقيقي النواة جداره من الكايتين"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "تتميز البدائيات عن البكتيريا الحقيقية بعدم احتواء جدارها الخلوي على مادة الببتيدوجلايكان، وبقدرتها على العيش في البيئات القاسية."
-    },
-    {
-        question: "تشترك الفطريات والنباتات في جميع الخصائص التالية ما عدا:",
-        options: ["القدرة على القيام بعملية البناء الضوئي", "أن خلاياها حقيقية النواة", "وجود جدار خلوي يحيط بالخلية", "وجود معظمها في صورة عديدة الخلايا"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "الفطريات تفتقر إلى البلاستيدات الخضراء والكلوروفيل لذلك لا تقوم بالبناء الضوئي، عكس النباتات ذاتية التغذية."
-    },
-    {
-        question: "أي الممالك الآتية جميع أفرادها عديدة الخلايا دون استثناء؟",
-        options: ["النباتات والحيوانات", "الفطريات والطلائعيات", "البكتيريا والبدائيات", "الطلائعيات والنباتات"],
-        correctIndex: 0,
-        year: "تدريبي",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "جميع النباتات والحيوانات عديدة الخلايا، أما الفطريات فمنها وحيد الخلية مثل الخميرة، ومعظم الطلائعيات وحيدة الخلية."
-    },
-    {
-        question: "إذا وجدت أن هناك مخلوقين حيين ينتميان إلى نفس (الطائفة)، فهذا يعني بالضرورة أنهما ينتميان أيضاً إلى نفس:",
-        options: ["الشعبة والمملكة", "الرتبة والفصيلة", "الجنس والنوع", "الفصيلة والجنس"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "تنظيم تنوع الحياة",
-        explanation: "في الهرم التصنيفي، كل مستوى يضم المستويات الأصغر تحته؛ فإذا اشترك مخلوقان في الطائفة فهما حتماً مشتركان في كل المستويات الأعلى منها (الشعبة، المملكة، فوق المملكة)."
-    },
-            {
-        question: "عند فحص عينة من مياه الصرف الصحي، أي نوع من البدائيات يُتوقع وجوده بكثرة فيها؟",
-        options: ["البدائيات المنتجة للميثان", "البدائيات المحبة للحرارة", "البدائيات المحبة للحموضة", "البدائيات المحبة للملوحة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تعيش البدائيات المنتجة للميثان في البيئات اللاهوائية مثل مياه الصرف الصحي والسبخات والقناة الهضمية للإنسان والحيوان وتنتج غاز الميثان."
-    },
-    {
-        question: "أي المخلوقات الآتية يتبع نفس فوق المملكة التي تنتمي إليها البكتيريا المنتجة للميثان؟",
-        options: ["البدائيات المحبة للحرارة والحموضة", "البكتيريا الخضراء المزرقة", "بكتيريا السل الرئوي", "بكتيريا السالمونيلا"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البدائيات المنتجة للميثان والبدائيات المحبة للحرارة والحموضة والملوحة تتبع جميعها فوق مملكة البدائيات."
-    },
-    {
-        question: "اكتشف باحث بكتيريا تعيش قرب ينابيع المياه الكبريتية الحارة التي تتجاوز حرارتها 80 درجة مئوية، من المتوقع أن تكون:",
-        options: ["بكتيريا بدائية محبة للحرارة", "بكتيريا خضراء مزرقة", "بكتيريا عقدية", "بكتيريا إشيريشيا كولاي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البدائيات المحبة للحرارة والحموضة تعيش في البيئات الساخنة جداً والحمضية حول الينابيع الكبريتية وفوهات البراكين البحرية."
-    },
-    {
-        question: "أي من التراكيب الآتية لا يمكن رؤيته عند فحص الخلية البكتيرية تحت المجهر؟",
-        options: ["الغشاء النووي", "السيتوبلازم", "الحمض النووي (DNA)", "الأسواط"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البكتيريا مخلوقات بدائية النواة؛ أي أن مادتها الوراثية (DNA) غير محاطة بغشاء نووي وتفتقر للعضيات المحاطة بأغشية."
-    },
-    {
-        question: "عند وصف المضاد الحيوي المناسب لعلاج مرض بكتيري، يحتاج الطبيب إلى معرفة تركيب:",
-        options: ["الجدار الخلوي", "المحفظة", "الرايبوسومات", "الأسواط"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تساعد صبغة جرام في تحديد سمك طبقة الببتيدوجلايكان في الجدار الخلوي للبكتيريا لاختيار المضاد الحيوي المناسب."
-    },
-    {
-        question: "إذا احتوى الجدار الخلوي لخلية بكتيرية على طبقة سميكة من الببتيدوجلايكان، فإنه عند صبغها بصبغة جرام تتلون باللون:",
-        options: ["البنفسجي (القرمزي)", "الوردي الفاتح", "الأصفر", "البرتقالي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البكتيريا موجبة جرام تمتلك طبقة سميكة من الببتيدوجلايكان تمتص الصبغة فتظهر باللون البنفسجي الداكن أو القرمزي."
-    },
-    {
-        question: "يتم تبادل المادة الوراثية (البلازميد) بين خليتين بكتيريتين لزيادة التنوع الوراثي من خلال:",
-        options: ["الهديبات", "المحفظة", "الغشاء البلازمي", "الأسواط"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تعمل الهديبات كجسر يربط بين خليتين بكتيريتين أثناء عملية الاقتران لنقل المادة الوراثية."
-    },
-    {
-        question: "التركيب الخلوي الذي يحمي البكتيريا من الجفاف ومن أثر المضادات الحيوية وابتلاع خلايا الدم البيضاء هو:",
-        options: ["المحفظة", "البلازميد", "الجدار الخلوي", "الكروموسوم"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "المحفظة طبقة من السكريات المتعددة تحيط بالجدار الخلوي وتوفر الحماية من الجفاف والمضادات الحيوية."
-    },
-    {
-        question: "افترض أن خلية بكتيرية من نوع سالمونيلا سقطت على غذاء مكشوف وكانت الظروف مثالية لنموها وتنقسم كل 20 دقيقة، كم عدد الخلايا الناتجة بعد ساعتين؟",
-        options: ["64", "32", "16", "128"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "الساعتان = 120 دقيقة، وعدد الانقسامات = 120 ÷ 20 = 6 انقسامات؛ فيكون عدد الخلايا الناتجة 2^6 = 64 خلية."
-    },
-    {
-        question: "خلية بكتيرية كامنة قادرة على البقاء فترة طويلة ومقاومة الظروف البيئية القاسية كالحرارة والجفاف:",
-        options: ["البوغ الداخلي", "الفجوة المنقبضة", "البلازميد", "الزيجوت"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تُكوّن بعض البكتيريا (مثل الجمرة الخبيثة والتيتانوس) أبواغاً داخلية لحماية مادتها الوراثية عند قسوة الظروف."
-    },
-    {
-        question: "معظم بدائيات النوى تتكاثر لاجنسياً بطريقة سريعة تُسمى:",
-        options: ["الانقسام الثنائي", "التبرعم", "التجزؤ", "التجدد"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "الانقسام الثنائي هو انقسام الخلية البكتيرية إلى خليتين متماثلتين وراثياً."
-    },
-    {
-        question: "نوع تغذية البكتيريا الخضراء المزرقة التي تقوم بعملية البناء الضوئي وتنتج الأكسجين:",
-        options: ["ذاتية التغذية الضوئية", "ذاتية التغذية الكيميائية", "غير ذاتية التغذية المترممة", "متطفلة إجبارياً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البكتيريا الخضراء المزرقة (السيانوبكتيريا) ذاتية التغذية الضوئية لاحتوائها على صبغة الكلوروفيل."
-    },
-    {
-        question: "ما الفائدة التي يحصل عليها نبات الفول من البكتيريا العقدية (الريزوبيوم) التي تنمو على جذوره؟",
-        options: ["الحصول على النيتروجين", "زيادة امتصاص الماء", "الحصول على الفسفور", "حماية الجذور من الجفاف"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تعيش البكتيريا المثبتة للنيتروجين معيشة تكافلية في العقد الجذرية للبقوليات وتحول النيتروجين الجوي إلى شكل يستفيد منه النبات."
-    },
-    {
-        question: "ينصح الأطباء الأشخاص الذين يتناولون المضادات الحيوية لفترة طويلة بالإكثار من تناول الأغذية الغنية بفيتامين (K)، لأن المضادات الحيوية تعمل على:",
-        options: ["قتل بكتيريا الفلورا الطبيعية المنتجة لفيتامين K", "تغيير التركيب الكيميائي لفيتامين K", "منع امتصاص فيتامين K في المعدة", "تحويل فيتامين K إلى مركب سام"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "بكتيريا الفلورا الطبيعية (مثل إشيريشيا كولاي) في الأمعاء تنتج فيتامين K الضروري لتخثر الدم، والمضادات الحيوية تقتلها."
-    },
-    {
-        question: "أي من الأمراض الآتية تُسببه البكتيريا للإنسان؟",
-        options: ["تسوس الأسنان والسل الرئوي", "الملاريا والنوم الإفريقي", "الجدري المائي والحصبة", "الأنفلونزا والإيدز"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تسوس الأسنان والسل الرئوي والكوليرا والتيتانوس من الأمراض البكتيرية، بينما الملاريا طلائعي، والجدري والأنفلونزا فيروسية."
-    },
-    {
-        question: "يُصنف مرض التيتانوس (الكزاز) ومرض التسمم الوشيقي ضمن الأمراض البكتيرية التي تصيب الجهاز:",
-        options: ["العصبي", "التنفسي", "الهضمي", "الدوري"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تفرز بكتيريا التيتانوس سموماً تؤثر في الجهاز العصبي وتسبب تشنجات عضلية حادة."
-    },
-    {
-        question: "أي من الآتي لا يُعد من خصائص الفيروسات؟",
-        options: ["النمو والتكاثر في بيئة صناعية", "التكاثر داخل خلايا النبات", "التكاثر داخل خلايا الحيوان", "تتكون من مادة وراثية ومحفظة بروتينية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "الفيروسات متطفلة إجبارياً ولا تمتلك عضيات خلوية؛ لذلك لا تنمو ولا تتكاثر خارج الخلايا الحية أو في الأوساط الغذائية الصناعية."
-    },
-    {
-        question: "يتركب الفيروس في صورته الأساسية من:",
-        options: ["حمض نووي (DNA أو RNA) ومحفظة بروتينية", "حمض نووي وغشاء بلازمي ورايبوسومات", "نواة ومحفظة بروتينية وسيتوبلازم", "جدار خلوي من الببتيدوجلايكان ومادة وراثية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "الفيروس شريط غير حي من مادة وراثية (إما DNA أو RNA ولا يجتمعان معاً) يحيط به غلاف بروتيني يُسمى المحفظة."
-    },
-    {
-        question: "تُصنف الفيروسات بشكل رئيسي بناءً على:",
-        options: ["نوع الحمض النووي (DNA أو RNA)", "حجم الفيروس ولونه", "مكان اكتشاف الفيروس", "قدرتها على الحركة الذاتية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تُصنف الفيروسات أولاً حسب نوع مادتها الوراثية إلى فيروسات DNA وفيروسات RNA."
-    },
-    {
-        question: "أي من الفيروسات الآتية يتكاثر عن طريق الدورة الاندماجية ويبقى خاملاً في الجسم لفترات طويلة؟",
-        options: ["فيروس القوباء التناسلية", "فيروس الرشح", "فيروس الأنفلونزا", "فيروس التبرقش"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "فيروس القوباء التناسلية يندمج مع كروموسوم خلية العائل في الدورة الاندماجية ويبقى كامناً حتى ينشط مجدداً."
-    },
-    {
-        question: "فيروس مرض نقص المناعة المكتسبة (الإيدز) يُصنف ضمن الفيروسات:",
-        options: ["الارتجاعية (RNA)", "الغدية (DNA)", "الجدري (DNA)", "آكلات البكتيريا"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "فيروس HIV المسبب للإيدز فيروس ارتجاعي مادته الوراثية RNA ويستخدم إنزيم النسخ العكسي لإنتاج DNA."
-    },
-    {
-        question: "دقيقة بروتينية معدية تسبب عدوى وأمراضاً خطيرة في الجهاز العصبي والدماغ مثل مرض جنون البقر:",
-        options: ["البريون", "البلازميد", "البكتيريوفاج", "البوغ الداخلي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البريون بروتين طبيعي في الدماغ طُوي بشكل غير صحيح ليصبح معدياً ويسبب اعتلال الدماغ الإسفنجي (جنون البقر)."
-    },
-    {
-        question: "ما المرض الذي لا يجب أن يصف له الطبيب مضاداً حيوياً لعلاجه؟",
-        options: ["الالتهاب الكبدي الوبائي والأنفلونزا", "الكوليرا", "السل الرئوي", "الزهري"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "المضادات الحيوية تقضي على البكتيريا فقط ولا تؤثر إطلاقاً في الفيروسات مثل الالتهاب الكبدي الوبائي والأنفلونزا وكورونا."
-    },
-    {
-        question: "لاحظ مزارع ظهور بقع صفراء متبرقشة على أوراق نبات التبغ والطماطم، ما المسبب لهذه الإصابة؟",
-        options: ["فيروس تبرقش التبغ", "بكتيريا عقدية", "فطر المشروم", "طحالب خضراء"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "تبرقش الأوراق مرض فيروسي يصيب النباتات ويؤدي إلى اصفرار الأوراق وضعف البناء الضوئي."
-    },
-    {
-        question: "فيروس آكل البكتيريا (البكتيريوفاج) يتطفل ويتكاثر داخل خلايا:",
-        options: ["البكتيريا", "الفطريات", "النباتات", "الطحالب"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "البكتيريا والفيروسات",
-        explanation: "البكتيريوفاج فيروس متخصص في مهاجمة الخلايا البكتيرية وحقن مادته الوراثية بداخلها."
-    },
-            {
-        question: "أي من الطلائعيات التالية يُستخدم كتقنية حيوية في صناعة المبيدات الحشرية للقضاء على الحشرات الضارة؟",
-        options: ["الميكروسبوريديا", "الإنتاميبا", "المثقبات", "جذريات القدم"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "الميكروسبوريديا طلائعيات دقيقة تسبب أمراضاً للحشرات لذا تُستخدم كمبيدات حشرية حيوية صديقة للبيئة."
-    },
-    {
-        question: "تُصنف الطلائعيات بشكل رئيسي إلى ثلاث مجموعات بناءً على:",
-        options: ["طريقة حصولها على الغذاء", "طريقة حركتها", "تشابه أشكالها", "طريقة الإخراج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تُصنف الطلائعيات حسب طريقة تغذيتها إلى: شبيهة بالحيوانات (الأوليات)، وشبيهة بالنباتات (الطحالب)، وشبيهة بالفطريات."
-    },
-    {
-        question: "أي التراكيب التالية يساعد البراميسيوم واليوجلينا على طرد الماء الزائد وحفظ الاتزان الداخلي في المياه العذبة؟",
-        options: ["الفجوات المنقبضة", "الأكياس الخيطية", "أجسام جولجي", "الجسم المركزي"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تجمع الفجوة المنقبضة الماء الزائد الذي يدخل الخلية بالخاصية الأسموزية وتطرده للخارج للحفاظ على الاتزان المائي."
-    },
-    {
-        question: "ينكمش البراميسيوم ويموت عند وضعه في بيئة مائية إذا حدث خلل وظيفي في:",
-        options: ["الفجوة المنقبضة", "النواة الكبيرة", "النواة الصغيرة", "الأهداب"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "الفجوة المنقبضة مسؤولة عن تنظيم الاتزان المائي وطرد الماء الزائد، وأي خلل فيها يسبب اختلال الضغط الأسموزي للخلية."
-    },
-    {
-        question: "فحصت عينة من ماء مستنقع تحت المجهر ولاحظت مخلوقاً وحيد الخلية يتحرك بالأهداب ويلتهم الغذاء ويحتوي على نواتين (كبيرة وصغيرة)، فما هو؟",
-        options: ["البراميسيوم", "الأميبا", "اليوجلينا", "الإسبيروجيرا"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "البراميسيوم من الهدبيات، يتميز بوجود الأهداب للحركة والتغذية، وباحتوائه على نواة كبيرة للعمليات الحيوية ونواة صغيرة للتكاثر."
-    },
-    {
-        question: "أي المخلوقات التالية يعد من اللحميات (جذريات القدم) ويستخدم الأقدام الكاذبة في الحركة والتغذية؟",
-        options: ["الأميبا", "البراميسيوم", "التريبانوسوما", "البلازموديوم"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "الأميبا والمثقبات والشعاعيات من اللحميات التي تمتد فيها السيتوبلازم مكونة أقداماً كاذبة للحركة والبلعمة."
-    },
-    {
-        question: "أي المخلوقات الطلائعية الآتية تُستخدم أصدافها المتكلسة كمؤشر جيولوجي لتكوين الأحافير وتحديد عمر الصخور ومواقع النفط؟",
-        options: ["المثقبات", "الهدبيات", "السوطيات", "البوغيات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "للمثقبات أصداف مثقبة من كربونات الكالسيوم تترسب في قاع البحار وتكوّن أحافير يستدل بها الجيولوجيون على عمر الصخور."
-    },
-    {
-        question: "المناطق التي تكثر فيها المستنقعات وتنتشر فيها أنثى بعوضة الأنوفليس ينتشر فيها مرض:",
-        options: ["الملاريا", "النوم الإفريقي", "النوم الأمريكي", "الزحار الأميبي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "أنثى بعوضة الأنوفليس هي العائل الناقل لطفيل البلازموديوم المسبب لمرض الملاريا."
-    },
-    {
-        question: "أي المخلوقات التالية يتبع شعبة البوغيات، وليس له وسيلة حركة ويتحرك بالانزلاق مسبباً مرض الملاريا؟",
-        options: ["البلازموديوم", "الأميبا", "البراميسيوم", "التريبانوسوما"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "البلازموديوم من البوغيات القمية التي تفتقر لأعضاء الحركة (الأهداب والأسواط والأقدام الكاذبة) وتعيش متطفلة."
-    },
-    {
-        question: "انتشار مرض النوم الإفريقي القاتل في منطقة ما يعد دلالة على انتشار حشرة:",
-        options: ["ذبابة التسي تسي", "بعوضة الأنوفليس", "حشرة البق (الرديوفيد)", "ذبابة الرمل"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "ذبابة التسي تسي تنقل طفيل التريبانوسوما المسبب لمرض النوم الإفريقي."
-    },
-    {
-        question: "مرض النوم الأمريكي (مرض شاجاز) يسببه طفيل التريبانوسوما، وتنقله إلى الإنسان حشرة:",
-        options: ["البق (الرديوفيد)", "ذبابة التسي تسي", "بعوضة الأنوفليس", "ذباب المنزل"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "حشرة البق (الرديوفيد) تنقل طفيل التريبانوسوما المسبب لمرض النوم الأمريكي (شاجاز)."
-    },
-    {
-        question: "كيف ينتقل مرض الزحار الأميبي (الدوسنتاريا) الذي تسببه الإنتاميبا هستوليتيكا إلى الإنسان؟",
-        options: ["تناول الطعام أو شرب الماء الملوث", "لدغة أنثى بعوضة الأنوفليس", "لدغة ذبابة التسي تسي", "المشي حافياً على تراب ملوث"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "ينتقل الزحار الأميبي عبر الفم بتناول طعام أو ماء ملوث بأكياس الإنتاميبا."
-    },
-    {
-        question: "ما الصفة المشتركة الموجودة في جميع أنواع الطحالب (الطلائعيات الشبيهة بالنباتات)؟",
-        options: ["القيام بعملية البناء الضوئي", "وجود بقعة عينية", "جدار خلوي من السيليكا", "العيش في مستعمرات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تحتوي جميع الطحالب على صبغة الكلوروفيل وتقوم بعملية البناء الضوئي لإنتاج غذائها والأكسجين."
-    },
-    {
-        question: "تُستخدم مادة السيليكا المستخرجة من بقايا جدرانها الخلوية في تبييض الأسنان وتلميع الفلزات والترشيح والتصفية:",
-        options: ["الدياتومات", "السوطيات الدوارة", "الطحالب البنية", "اليوجلينات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "الدياتومات طحالب وحيدة الخلية جدارها الخلوي مكون من السيليكا، وتتكوّن من ترسباتها تربة الدياتومات المستخدمة في التلميع والتصفية."
-    },
-    {
-        question: "لماذا تطفو الدياتومات قريباً من سطح الماء للقيام بعملية البناء الضوئي؟",
-        options: ["لأنها تخزن فائض غذائها على شكل زيوت", "لأن لديها مثانة هوائية", "لأن خلاياها خالية من السيتوبلازم", "لأن لها أسواطاً قوية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تخزن الدياتومات الغذاء على هيئة زيوت أقل كثافة من الماء، مما يساعدها على الطفو قرب السطح لامتصاص الضوء."
-    },
-    {
-        question: "ما سبب حدوث ظاهرة المد الأحمر السامة في البحار والمحيطات؟",
-        options: ["التكاثر السريع للسوطيات الدوارة", "تكاثر الطحالب البنية العملاقة", "موت الدياتومات", "نمو الفطريات المائية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تزدهر بعض أنواع السوطيات الدوارة بأعداد هائلة مسببة تلون الماء باللون الأحمر وإفراز سموم قاتلة للأسماك."
-    },
-    {
-        question: "أي الطلائعيات التالية يجمع بين صفات النباتات (البناء الضوئي) وصفات الحيوانات (الحركة والالتهام عند غياب الضوء)؟",
-        options: ["اليوجلينا", "السبيروجيرا", "البراميسيوم", "الأميبا"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "اليوجلينا تحتوي على بلاستيدات خضراء للبناء الضوئي، وعند غياب الضوء تتغذى غير ذاتياً وتتحرك بالسوط."
-    },
-    {
-        question: "ما التركيب الذي تستعمله اليوجلينا للإحساس بالضوء والتوجه نحوه للقيام بالبناء الضوئي؟",
-        options: ["البقعة العينية", "القشيرة", "الفجوة المنقبضة", "النواة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "البقعة العينية عضية حساسة للضوء توجه اليوجلينا نحو مصدر الإضاءة."
-    },
-    {
-        question: "أي التراكيب التالية يحيط بخلية اليوجلينا ويكسبها المرونة والقوة بدلاً من الجدار الخلوي؟",
-        options: ["القشيرة", "الغلاف السيليكي", "المحفظة الكايتينية", "العباءة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تفتقر اليوجلينا للجدار الخلوي ويحيط بغشائها البلازمي طبقة بروتينية مرنة تُسمى القشيرة."
-    },
-    {
-        question: "فحص طالب خلية طحلب تحت المجهر فوجد أن البلاستيدة الخضراء فيها ذات شكل حلزوني مميز، فما اسم هذا الطحلب؟",
-        options: ["السبيروجيرا", "الفولفكس", "الدياتومات", "الكلاميدوموناس"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "السبيروجيرا طحلب أخضر خيطي يتميز باحتوائه على بلاستيدة خضراء حلزونية الشكل."
-    },
-    {
-        question: "تُستخدم مادة (الألجين) المستخرجة من الطحالب البنية في الصناعات الغذائية من أجل:",
-        options: ["المحافظة على قوام الآيس كريم والصلصات", "تبييض الأسنان", "صناعة المضادات الحيوية", "تحلية المياه"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تُستخرج مادة الألجين من الطحالب البنية وتُستخدم كمادة مثخنة للمحافظة على قوام الآيس كريم والحلويات."
-    },
-    {
-        question: "تكتسب الطحالب الحمراء لونها المميز وتستطيع العيش في أعماق البحار بفضل احتوائها على صبغة ثانوية تُسمى:",
-        options: ["الفيكوبلن", "الفيكوزانثين", "الكاروتين فقط", "الزانثوفيل"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تحتوي الطحالب الحمراء على صبغة الفيكوبلن التي تمتص الضوء الأزرق والأخضر النافذ إلى الأعماق."
-    },
-    {
-        question: "اكتشف باحث مخلوقاً حياً يمتص الغذاء من حشرة ميتة، وتحتوي خلاياه على جسم مركزي وجدار خلوي من السليلوز، كيف يُصنف؟",
-        options: ["طلائعيات شبيهة بالفطريات", "فطريات حقيقية", "طلائعيات شبيهة بالنباتات", "بكتيريا مترممة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تختلف الطلائعيات الشبيهة بالفطريات (مثل الفطر الغروي والبياض الزغبي) عن الفطريات الحقيقية بأن جدارها الخلوي مكون من السليلوز وليس الكايتين وتحتوي على أجسام مركزية."
-    },
-    {
-        question: "أي من المخلوقات الآتية يُصنف ضمن الطلائعيات الشبيهة بالفطريات؟",
-        options: ["الفطر الغروي والبياض الزغبي", "فطر المشروم والكمأة", "فطر الخميرة والبنسيليوم", "السبيروجيرا والفولفكس"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "الفطريات الغروية والفطريات المائية والبياض الزغبي تتبع الطلائعيات الشبيهة بالفطريات."
-    },
-    {
-        question: "أي البيئات الآتية تُعد الأقل ملاءمة لمعيشة وتكاثر الطلائعيات؟",
-        options: ["الرمل الصحراوي الجاف", "المحيطات والبحار", "التربة الرطبة", "أوراق الشجر المتحللة الرطبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الطلائعيات",
-        explanation: "تحتاج الطلائعيات إلى بيئة مائية أو رطبة للعيش والحركة والتكاثر؛ لذا يُعد الرمل الجاف بيئة غير مناسبة لها."
-    },
-            {
-        question: "مادة عديدة التسكر قوية ومرنة يتكون منها الجدار الخلوي للفطريات والهيكل الخارجي للمفصليات:",
-        options: ["الكايتين", "السليلوز", "اللجنين", "الببتيدوجلايكان"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "يتركب الجدار الخلوي في الفطريات من مادة الكايتين، بينما يتكون في النباتات من السليلوز وفي البكتيريا من الببتيدوجلايكان."
-    },
-    {
-        question: "وحدة البناء الأساسية في جسم الفطريات عديدة الخلايا والتي تتفرع لتكون الغزل الفطري هي:",
-        options: ["الخيوط الفطرية (الهيفات)", "أشباه الجذور", "الجسم الثمري", "الحامل البوغي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تتركب الفطريات عديدة الخلايا من خيوط دقيقة تُسمى الخيوط الفطرية (الهيفات)، وتتشابك لتكوين كتلة شبكية تُسمى الغزل الفطري."
-    },
-    {
-        question: "ما الذي يساعد الخيوط الفطرية غير المجزأة (المدمجة الخلوية) على النمو السريع للفطر؟",
-        options: ["انتقال المواد المغذية بسرعة عبر السيتوبلازم دون حواجز", "احتواؤها على بلاستيدات خضراء", "وجود جدار خلوي من السليلوز", "تكوينها للأبواغ السوطية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "عدم وجود حواجز عرضية بين الخلايا يسمح للسيتوبلازم والمواد الغذائية بالتحرك بحرية وسرعة أكبر داخل الخيط الفطري."
-    },
-    {
-        question: "أي التراكيب الآتية لا يوجد إطلاقاً في خلايا الفطريات؟",
-        options: ["البلاستيدات الخضراء", "النواة الحقيقية", "الميتوكندريا", "الشبكة الإندوبلازمية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الفطريات مخلوقات غير ذاتية التغذي تفتقر إلى البلاستيدات الخضراء والكلوروفيل؛ لذلك لا تقوم بعملية البناء الضوئي."
-    },
-    {
-        question: "تُسمى التركيبات التكاثرية فوق سطح الأرض التي تنتج الأبواغ في فطر عيش الغراب (المشروم):",
-        options: ["الجسم الثمري", "الغزل الفطري", "أشباه الجذور", "الحواجز"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الجسم الثمري هو الجزء الظاهر فوق الأرض من الفطر (مثل المشروم) ووظيفته إنتاج الأبواغ للتكاثر."
-    },
-    {
-        question: "أي طرق التغذية الآتية لا تُعد من طرق حصول الفطريات على غذائها؟",
-        options: ["البناء الضوئي (ذاتية التغذي)", "الترمم (تحليل المواد العضوية)", "التطفل", "التكافل"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الفطريات غير ذاتية التغذي؛ وتنقسم من حيث تغذيتها إلى مترممة (مثل المشروم)، ومتطفلة (مثل صدأ القمح)، ومتكافلة (مثل الأشنات)."
-    },
-    {
-        question: "كيف تحصل الفطريات المترممة على غذائها من البيئة المحيطة؟",
-        options: ["تفرز إنزيمات هاضمة خارج جسمها لتحليل الغذاء ثم تمتصه", "تبتلع الغذاء داخل فجوات غذائية", "تصنع الغذاء باستخدام الطاقة الضوئية", "تثبت النيتروجين الجوي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تهضم الفطريات طعامها خارج خلاياها بإفراز إنزيمات تحلل المواد العضوية ثم تمتص الجزيئات المهضومة عبر جدرانها."
-    },
-    {
-        question: "أي من الفطريات الآتية وحيد الخلية ويتكاثر لاجنسياً عن طريق التبرعم ويُستخدم في صناعة الخبز؟",
-        options: ["فطر الخميرة", "فطر الكمأة", "عفن الخبز", "فطر عيش الغراب"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الخميرة فطر كيسي وحيد الخلية يتكاثر لاجنسياً بالتبرعم وينتج غاز ثاني أكسيد الكربون الذي يسبب انتفاخ العجين."
-    },
-    {
-        question: "أي الفطريات التالية يمتلك خيوطاً فطرية ثنائية النواة في معظم دورة حياته وينتمي لشعبة الفطريات الدعامية؟",
-        options: ["المشروم (عيش الغراب)", "عفن الخبز", "الخميرة", "فطر البنسيليوم"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الفطريات الدعامية (مثل عيش الغراب والباكسينيا) تقضي معظم دورة حياتها في طور ثنائي النواة (n + n)."
-    },
-    {
-        question: "أي الفطريات التالية يُصنف ضمن الفطريات اللزجة المختلطة ويعيش في الماء وينتج أبواغاً سوطية؟",
-        options: ["الفطريات المائية (الكيتريدات)", "الفطريات الاقترانية", "الفطريات الكيسية", "الفطريات الدعامية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الفطريات اللزجة المختلطة هي الشعبة الوحيدة من الفطريات التي تعيش في الماء وتنتج أبواغاً لها أسواط للحركة."
-    },
-    {
-        question: "يُصنف فطر عفن الخبز (الرايزوبس) ضمن شعبة الفطريات:",
-        options: ["الاقترانية", "الكيسية", "الدعامية", "اللزجة المختلطة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "عفن الخبز مثال على الفطريات الاقترانية التي تتكاثر لاجنسياً بالأبواغ وجنسياً بتكوين بوغ جنسي عند قسوة الظروف."
-    },
-    {
-        question: "عندما فحص عالم أحد الفطريات بالمجهر وجد له ساقاً هوائية (حامل بوغي) وأشباه جذور، أي الفطريات التالية يُحتمل أن يكون؟",
-        options: ["عفن الخبز", "الخميرة", "عيش الغراب", "الكمأة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "يتكون فطر عفن الخبز من أشباه جذور تخترق الطعام، وساق هوائية تنتشر على السطح، وحامل بوغي يحمل حافظة الأبواغ."
-    },
-    {
-        question: "أي من الفطريات الآتية يُعد من الأمثلة الشهيرة على الفطريات الكيسية (الزقية)؟",
-        options: ["الكمأة والخميرة والأسبرجلس", "عيش الغراب وصدأ القمح", "عفن الخبز", "الفطريات اللزجة المختلطة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تضم الفطريات الكيسية كلاً من الخميرة (وحيدة الخلية) والكمأة والإسبرجلس والبنسيليوم (عديدة الخلايا)."
-    },
-    {
-        question: "لماذا سُميت الفطريات الناقصة بهذا الاسم؟",
-        options: ["لأنها لا تتكاثر جنسياً (لم يُلاحظ فيها مرحلة تكاثر جنسي)", "لأنها تفتقر للجدار الخلوي", "لأنها وحيدة الخلية فقط", "لأنها لا تنتج أبواغاً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "سُميت الفطريات الناقصة بذلك لعدم وجود مراحل تكاثر جنسي في دورة حياتها المعروفة، وتتكاثر لاجنسياً بالأبواغ."
-    },
-    {
-        question: "ما المقصود بالأشنات التي تنمو على الصخور وجذوع الأشجار؟",
-        options: ["علاقة تكافلية بين فطر وطحلب أخضر أو بكتيريا خضراء مزرقة", "علاقة تطفلية بين فطر ونبات", "طلائعيات شبيهة بالفطريات", "نباتات لاوعائية صغيرة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الأشنات مثال على التقايض (التكافل)؛ حيث يوفر الطحلب الغذاء بالبناء الضوئي ويوفر الفطر الماء والأملاح والحماية."
-    },
-    {
-        question: "قام باحث بدراسة لتصنيف عدد من الغابات حسب مستوى تلوث الهواء فيها، على أي المخلوقات الحية التالية اعتمد كمؤشر حيوي؟",
-        options: ["الأشنات", "الحزازيات", "السراخس", "المفصليات"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الأشنات حساسة جداً لتلوث الهواء لأنها تمتص الماء والأملاح مباشرة من الجو؛ فاختفاؤها يدل على تلوث الهواء."
-    },
-    {
-        question: "عند دخولك إحدى الغابات لاحظت اختفاء الأشنات تماماً من على جذوع الأشجار، فإن هذا يدل على:",
-        options: ["تلوث الهواء في الغابة", "زيادة الرطوبة", "كثرة آكلات الأعشاب", "خصوبة التربة العالية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تُعد الأشنات مؤشراً حيوياً دقيقاً لنقاء الهواء؛ وتموت وتختفي عند ارتفاع نسبة الملوثات الغازية."
-    },
-    {
-        question: "لماذا يستعمل المزارعون الفطريات الجذرية (الميكوريزا) في حقولهم الزراعية؟",
-        options: ["تساعد جذور النباتات على امتصاص الماء والأملاح المعدنية", "تثبت النيتروجين الجوي في الأوراق", "تُنتج الأكسجين للتربة", "تقضي على الحشرات الضارة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تزيد الفطريات الجذرية من المساحة السطحية لجذور النبات فتضاعف قدرتها على امتصاص الماء والفوسفات والأملاح المعدنية."
-    },
-    {
-        question: "ما فائدة الفطريات الجذرية التي تنمو متكافلة على درنات البطاطس وجذور المحاصيل؟",
-        options: ["زيادة امتصاص الماء والمحاصيل الزراعية", "تقليص حجم الدرنات", "تحليل نشا البطاطس", "منع عملية البناء الضوئي"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تمتص الفطريات الجذرية الماء والأملاح للنبات وتحصل في المقابل على السكريات والأحماض الأمينية من النبات."
-    },
-    {
-        question: "المضاد الحيوي الشهير (البنسلين) الذي اكتشفه ألكسندر فلمنج يُستخرج من:",
-        options: ["الفطريات (فطر البنسيليوم)", "البكتيريا العقدية", "الطحالب الحمراء", "النباتات الزهرية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "يُستخرج البنسلين من فطر البنسيليوم وهو أول مضاد حيوي اكتُشف للقضاء على العدوى البكتيرية."
-    },
-    {
-        question: "أي من الفوائد الآتية لا تُعد من فوائد الفطريات للإنسان والبيئة؟",
-        options: ["تُعد مصدراً رئيسياً لإنتاج الأكسجين في الجو", "تُستخدم كغذاء للإنسان مثل المشروم والكمأة", "تدخل في صناعة الخبز والأجبان", "تُستخدم في إنتاج المضادات الحيوية والأدوية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "الفطريات لا تقوم بعملية البناء الضوئي لذلك لا تُنتج الأكسجين، وإنما تُنتج ثاني أكسيد الكربون أثناء التنفس والتحلل."
-    },
-    {
-        question: "يُعد مرض (صدأ القمح) ومرض (التفحم) اللذان يصيبان المحاصيل الزراعية من الأمراض التي تسببها:",
-        options: ["الفطريات", "البكتيريا", "الطلائعيات", "الفيروسات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تتطفل بعض الفطريات الدعامية مثل فطر الباكسينيا على محاصيل القمح والشعير مسببة مرض صدأ القمح."
-    },
-    {
-        question: "مرض التهاب القدم الرياضية (سعفة القدم) الذي يصيب جلد الإنسان يسببه:",
-        options: ["فطر متطفل", "بكتيريا كروية", "فيروس جلدي", "طفيل البلازموديوم"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تتطفل بعض الفطريات الناقصة على الجلد الرطب بين أصابع القدم مسببة التهاب القدم الرياضية."
-    },
-    {
-        question: "خلية تكاثرية أحادية المجموعة الكروموسومية (1n) لها غلاف صلب وتنمو لتصبح مخلوقاً فطرياً جديداً دون اندماج الأمشاج:",
-        options: ["البوغ", "البرعم", "الزيجوت", "المشيج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "البوغ خلية تكاثرية أحادية العدد الكروموسومي محاطة بغلاف صلب يحميها حتى تجد بيئة مناسبة للإنبات."
-    },
-    {
-        question: "أي مما يلي لا يُعد من طرق التكاثر اللاجنسي في الفطريات؟",
-        options: ["تكوين البوغ الجنسي بالاقتران", "التبرعم", "التجزؤ", "إنتاج الأبواغ اللاجنسية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الفطريات",
-        explanation: "تتكاثر الفطريات لاجنسياً بالتبرعم والتجزؤ وإنتاج الأبواغ، بينما الاقتران وتكوين البوغ الجنسي يُعد تكاثراً جنسياً."
-    },
-            {
-        question: "مخلوقات حقيقية النوى عديدة الخلايا غير ذاتية التغذية تفتقر خلاياها إلى الجدار الخلوي وتتحرك في فترة من حياتها:",
-        options: ["الحيوانات", "النباتات", "الفطريات", "الطحالب"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تتميز مملكة الحيوانات بكونها عديدة الخلايا، حقيقية النوى، غير ذاتية التغذي، ولا تحتوي خلاياها على جدار خلوي."
-    },
-    {
-        question: "نوع من التكاثر اللاجنسي تنتج فيه الإناث بيوضاً تنمو لتصبح أفراداً جديدة دون حدوث إخصاب أو تلقيح:",
-        options: ["التكاثر العذري", "التبرعم", "التجدد", "الانشطار الثنائي"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "التكاثر العذري يحدث في بعض الحشرات مثل نحل العسل وبعض البرمائيات والزواحف حيث تنمو البويضة غير المخصبة إلى فرد جديد."
-    },
-    {
-        question: "خلال المراحل المبكرة من النمو الجنيني (طور البلاستيولا)، يزداد عدد الخلايا مع بقاء كمية السيتوبلازم ثابتة، لذا فإن حجم الجنين:",
-        options: ["يبقى ثابتاً", "يزداد بشكل كبير", "ينكمش للنصف", "يتضاعف كل ساعة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "في الانقسامات المبكرة للبلاستيولا تنقسم الخلايا وتصغر حجماً دون زيادة في الحجم الكلي للجنين."
-    },
-    {
-        question: "كيس ذو طبقتين من الخلايا له فتحة واحدة في إحدى نهايتيه ويتكون بعد انغماد البلاستيولا أثناء التكوين الجنيني:",
-        options: ["الجاسترولا", "الزيجوت (اللاقحة)", "الموريولا", "البويضة المخصبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الجاسترولا مرحلة جنينية تتكون من طبقتين (خارجية وداخلية) وتنشأ فيها لاحقاً الطبقة الوسطى في معظم الحيوانات."
-    },
-    {
-        question: "تُكوّن الطبقة الداخلية في الجاسترولا أثناء نمو الجنين أعضاء:",
-        options: ["القناة الهضمية وأعضاء الهضم", "الجلد والأنسجة العصبية", "العضلات والهيكل العظمي", "جهاز الدوران والإخراج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تتخصص الطبقة الداخلية (الإندوديرم) لتكوين بطانة القناة الهضمية وأعضاء الهضم والتنفس."
-    },
-    {
-        question: "تتكون الأنسجة العضلية وجهاز الدوران والإخراج والهيكل العظمي من الطبقة الجنينية:",
-        options: ["الوسطى (الميزوديرم)", "الخارجية (الإكتوديرم)", "الداخلية (الإندوديرم)", "الخارجية والداخلية معاً"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الطبقة الوسطى تتخصص في تكوين العضلات وأجهزة الدوران والإخراج والتنفس والهيكل."
-    },
-    {
-        question: "تنمو الطبقة الخارجية (الإكتوديرم) للجاسترولا وتتخصص لتكوين:",
-        options: ["الجلد والأنسجة العصبية", "القناة الهضمية", "العضلات الملساء", "القلب والأوعية الدموية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الطبقة الخارجية تعطي البشرة والجلد والجهاز العصبي وأعضاء الحس."
-    },
-    {
-        question: "أي المخلوقات الحية التالية أجسامها عديمة التناظر وتفتقر إلى الأنسجة والأعضاء؟",
-        options: ["الإسفنج", "قنديل البحر", "دودة الأرض", "طائر الطنان"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الإسفنجيات حيوانات جالسة عديمة التناظر لا يمكن تقسيم جسمها إلى نصفين متماثلين، وليس لها أنسجة حقيقية."
-    },
-    {
-        question: "أي المخلوقات الآتية يمتلك تناظراً شعاعياً يمكن تقسيم جسمه عبر أي مستوى يمر بالمحور المركزي؟",
-        options: ["قنديل البحر وشقائق النعمان", "الفراشة والبط", "دودة الأرض والإسكارس", "الإسفنج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "اللاسعات (مثل قنديل البحر والهيدرا وشقائق النعمان) ذات تناظر شعاعي يمكّنها من رصد الفرائس من جميع الاتجاهات."
-    },
-    {
-        question: "تتميز الحيوانات بدائية الفم عن ثانوية الفم في أن أول فتحة تتكون في الجاسترولا ينتج عنها:",
-        options: ["الفم", "الشرج", "التجويف الجسمي", "الحبل العصبي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "في بدائيات الفم يتكون الفم أولاً من فتحة الجاسترولا (مثل الرخويات والمفصليات)، أما في ثانويات الفم فيتكون الشرج أولاً (مثل شوكيات الجلد والحبليات)."
-    },
-    {
-        question: "أي الحيوانات الآتية يُعد مثالاً على الحيوانات عديمة التجويف الجسمي؟",
-        options: ["الديدان المفلطحة (مثل البلاناريا)", "الديدان الأسطوانية (مثل الإسكارس)", "الديدان الحلقية (مثل دودة الأرض)", "المفصليات (مثل الجراد)"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الديدان المفلطحة أجسامها مصمتة وعديمة التجويف الجسمي، بينما الأسطوانية كاذبة التجويف، والحلقية والرخويات والمفصليات حقيقية التجويف."
-    },
-    {
-        question: "ما الميزة التشريحية الواضحة للديدان الأسطوانية (مثل الإسكارس) من حيث مستويات بناء الجسم؟",
-        options: ["امتلاكها تجويفاً جسمياً كاذباً", "امتلاكها تجويفاً جسمياً حقيقياً", "أنها عديمة التجويف الجسمي", "أنها ذات تناظر شعاعي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الديدان الأسطوانية والدوارات تمتلك تجويفاً جسمياً كاذباً يقع بين الطبقة الداخلية والطبقة الوسطى."
-    },
-    {
-        question: "كيف يحصل الإسفنج البالغ الجالس على غذائه من البيئة المائية المحيطة به؟",
-        options: ["تغذية ترشيحية عبر الثقوب", "تغذية ذاتية بالبناء الضوئي", "افتراس الأسماك باللوامس", "امتصاص الغذاء بالجذور"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الإسفنج حيوان ترشيحي يدخل الماء المحمل بالعوالق عبر الثقوب الجانبية وتلتقط الخلايا المطوقة الغذاء وتهضمه داخل الخلايا."
-    },
-    {
-        question: "أين تتم عملية هضم الغذاء في حيوان الإسفنج؟",
-        options: ["داخل الخلايا", "في التجويف المعوي الوعائي", "في المعدة والأمعاء", "خارج الجسم بإفراز إنزيمات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "يفتقر الإسفنج إلى الجهاز الهضمي والأنسجة، وتتم عملية الهضم داخل الخلايا المطوقة والخاصة."
-    },
-    {
-        question: "تتجنب المفترسات البحرية التغذي على حيوان الإسفنج لاحتواء جسمه على:",
-        options: ["شويكات كربونات الكالسيوم أو السيليكا وألياف الإسفنجين", "خلايا لاسعة سامة", "أصداف كايتينية صلبة", "أشواك كلسية متحركة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تعمل الشويكات الدقيقة المدببة في جسم الإسفنج كدعامة وحماية تمنع المفترسات من أكله."
-    },
-    {
-        question: "أي من المخلوقات الآتية يُستخرج من هيكله مادة تُستخدم في الطب لتجميل وترميم عظام الوجه؟",
-        options: ["الإسفنج", "المرجان", "الهيدرا", "قنديل البحر"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تُستخرج من شويكات بعض الإسفنجيات البحرية مواد حيوية تُستخدم في الجراحات التجميلية والترميمية للعظام."
-    },
-    {
-        question: "أي من طرق التكاثر التالية لا يُعد من طرق التكاثر اللاجنسي في الإسفنج؟",
-        options: ["الاقتران", "التجزؤ", "التبرعم", "إنتاج البريعمات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "يتكاثر الإسفنج لاجنسياً بالتجزؤ والتبرعم وإنتاج البريعمات في الظروف القاسية، بينما الاقتران يحدث في البكتيريا والبراميسيوم."
-    },
-    {
-        question: "أي من المخلوقات الآتية ينتمي إلى شعبة اللاسعات (الجوفمعويات) ويمتلك خلايا لاسعة؟",
-        options: ["الهيدرا وشقائق النعمان والمرجان", "الإسفنج", "البلاناريا", "الأميبا"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تضم شعبة اللاسعات كلاً من قناديل البحر، والهيدرا، وشقائق النعمان، والمرجان، وتتميز بوجود الخلايا اللاسعة."
-    },
-    {
-        question: "ما وجه التشابه الأساسي بين الإسفنجيات واللاسعات (الجوفمعويات) في تركيب الجسم؟",
-        options: ["وجود فتحة واحدة للجسم يدخل منها الماء والغذاء وتخرج الفضلات", "امتلاك أنسجة عصبية معقدة", "وجود تناظر جانبي", "امتلاك تجويف جسمي حقيقي"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "كلاهما له فتحة واحدة رئيسية للجسم (الفويهة في الإسفنج، وفتحة الفم/الشرج في التجويف المعوي الوعائي للاسعات)."
-    },
-    {
-        question: "ما الفرق التركيبي الجوهري الذي يميز اللاسعات عن الإسفنجيات؟",
-        options: ["وجود أنسجة حقيقية وتناظر شعاعي", "عدم وجود خلايا", "التغذية الترشيحية", "وجود شويكات سيليكية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "اللاسعات هي أبسط الحيوانات التي تمتلك أنسجة حقيقية وتناظراً شعاعياً، بينما الإسفنجيات عديمة الأنسجة والتناظر."
-    },
-    {
-        question: "تتميز الجوفمعويات (اللاسعات) بقدرتها على الاستجابة للمثيرات وتنظيم الحركة والانقباض بسبب وجود:",
-        options: ["شبكة عصبية بسيطة", "دماغ وحبل شوكي", "عقد عصبية في الرأس", "جهاز خط جانبي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "تمتلك اللاسعات جهازاً عصبياً بسيطاً يتكون من شبكة عصبية تنقل السيالات من وإلى جميع أجزاء الجسم."
-    },
-    {
-        question: "أحد أطوار اللاسعات يكون جالساً ويشبه الأنبوب وتوجد فتحة فمه في الأعلى محاطة بلوامس ويتكاثر لاجنسياً بالتبرعم:",
-        options: ["الطور البوليبي", "الطور الميدوزي", "اليرقة المهدبة", "البريعم"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "دورة حياة اللاسعات تتعاقب فيها طوران: البوليبي (الجالس الأنبوبي ويتكاثر لاجنسياً) والميدوزي (الحر المظلي ويتكاثر جنسياً)."
-    },
-    {
-        question: "طور في اللاسعات يشبه المظلة وتتدلى منه لوامس ويسبح بحرية في الماء ويتكاثر جنسياً:",
-        options: ["الطور الميدوزي", "الطور البوليبي", "الزيجوت", "الجاسترولا"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الطور الميدوزي (مثل قنديل البحر البالغ) حر الحركة وشبيه بالمظلة وينتج الأمشاج للتكاثر الجنسي."
-    },
-    {
-        question: "تحتوي الخلايا اللاسعة الموجودة على لوامس قنديل البحر والهيدرا على عضية متخصصة تحقن السم لشل حركة الفريسة تُسمى:",
-        options: ["الكيس الخيطي اللاسع", "الخلية المطوقة", "الفجوة المنقبضة", "الخلية اللهبية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "الكيس الخيطي اللاسع حوصلة تحتوي على أنبوب ملتف كالزنبرك يحوي سماً وخطاطيف ينطلق عند ملامسة الفريسة."
-    },
-    {
-        question: "أي العبارات الآتية صحيحة بناءً على مخطط العلاقات التركيبية التصنيفية للحيوانات؟",
-        options: ["التقسيم يأتي بعد التناظر الجانبي", "الإسفنجيات تمتلك أنسجة حقيقية", "التناظر الشعاعي يأتي بعد التناظر الجانبي", "أغلب الحيوانات عديمة التناظر"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "مدخل إلى الحيوانات",
-        explanation: "في مخطط العلاقات التركيبية تتدرج الصفات: تعدد الخلايا -> الأنسجة -> التناظر الشعاعي -> التناظر الجانبي -> التجويف الجسمي -> التقسيم."
-    },
-            {
-        question: "ما هو عضو الإخراج والتنظيم الأسموزي في الديدان المفلطحة (مثل البلاناريا)؟",
-        options: ["الخلايا اللهبية", "النفريديا", "أنابيب ملبيجي", "الأقدام الكاذبة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تتخلص الديدان المفلطحة من الفضلات السائلة والماء الزائد بواسطة شبكة من القنوات تنتهي بالخلايا اللهبية."
-    },
-    {
-        question: "ما نوع التجويف الجسمي والتناظر في الديدان المفلطحة؟",
-        options: ["عديمة التجويف الجسمي وذات تناظر جانبي", "كاذبة التجويف الجسمي وذات تناظر جانبي", "حقيقية التجويف الجسمي وذات تناظر شعاعي", "عديمة التجويف الجسمي وذات تناظر شعاعي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "الديدان المفلطحة أجسامها رقيقة ومصمتة وعديمة التجويف الجسمي، ويظهر فيها التناظر الجانبي والتميّز الرأسي لأول مرة."
-    },
-    {
-        question: "أي طوائف الديدان المفلطحة الآتية تعيش حرة في المياه العذبة والمالحة وتمتلك بقعتين عينيتين للإحساس بالضوء؟",
-        options: ["التربلاريا (مثل البلاناريا)", "الديدان المثقبة (مثل البلهارسيا)", "الديدان الشريطية (مثل التينيا)", "الديدان الشعرية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "طائفة التربلاريا (كالبلاناريا) حرة المعيشة وتتغذى عبر البلعوم الممتد، بينما المثقبة والشريطية متطفلة."
-    },
-    {
-        question: "تقوم بعض البلدان بمكافحة انتشار القواقع (الحلازين) في المياه العذبة للحد من انتشار مرض:",
-        options: ["البلهارسيا (الشستوسوما)", "الملاريا", "النوم الإفريقي", "داء الفيل"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تحتاج دودة البلهارسيا إلى عائلين لإكمال دورة حياتها هما الإنسان وقوقع المياه العذبة، وتخترق يرقات السركاريا جلد الإنسان عند السباحة في الماء الملوث."
-    },
-    {
-        question: "أكل شخص لحم بقر غير مطبوخ جيداً، ما الدودة المفلطحة المتوقع أن يصاب بها في أمعائه؟",
-        options: ["الدودة الشريطية", "دودة البلهارسيا", "دودة الإسكارس", "الدودة الخطافية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تنتقل الدودة الشريطية للإنسان عند تناول لحوم الأبقار غير المطهوة جيداً والمحتوية على حويصلات يرقية، وتثبت نفسها في الأمعاء بالممصات والخطاطيف."
-    },
-    {
-        question: "الصفة التشريحية التي تتميز بها الديدان الأسطوانية (النيماتودا) عن الديدان المفلطحة هي:",
-        options: ["امتلاكها تجويفاً جسمياً كاذباً", "امتلاكها تجويفاً جسمياً حقيقياً", "التناظر الشعاعي", "عدم وجود قناة هضمية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "الديدان الأسطوانية والدوارات تمتلك تجويفاً جسمياً كاذباً وقناة هضمية كاملة تبدأ بالفم وتنتهي بالشرج."
-    },
-    {
-        question: "أثناء لعب طفل حافياً على تراب رطب ملوث أصيب بنوع من الديدان الأسطوانية تخترق جلد القدم، ما اسم هذه الدودة؟",
-        options: ["الدودة الخطافية", "دودة الإسكارس", "الدودة الدبوسية", "الدودة الشعرية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تعيش يرقات الديدان الخطافية في التربة الدافئة الرطبة وتخترق جلد القدم عند المشي حافياً."
-    },
-    {
-        question: "كيف تنتقل عدوى دودة الإسكارس إلى الإنسان غالباً؟",
-        options: ["أكل الخضروات والفواكه غير المغسولة الملوثة بالبيوض", "المشي حافياً على التربة", "السباحة في مياه عذبة ملوثة", "لدغة البعوض"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تنتقل بيوض دودة الإسكارس عن طريق الفم عند تناول خضروات ملوثة أو عدم غسل الأيدي جيداً."
-    },
-    {
-        question: "تنتقل ديدان الفيلاريا الأسطوانية عن طريق لدغة البعوض وتصيب الجهاز:",
-        options: ["اللمفي وتسبب مرض داء الفيل", "الهضمي وتسبب القرحة", "التنفسي وتسبب السعال", "العصبي وتسبب الشلل"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تستقر ديدان الفيلاريا البالغة في الأوعية اللمفية وتسدها مما يسبب تجمع السوائل وتضخم الأطراف (داء الفيل)، ولا يمكن اكتشافها بتحليل البراز."
-    },
-    {
-        question: "ما السبب الرئيسي لإصابة الإنسان بالديدان الشعرية المسببة لمرض الترخينيا؟",
-        options: ["أكل لحم الخنزير أو اللحوم البرية غير المطهوة جيداً", "شرب ماء ملوث", "المشي حافياً على التراب", "مخالطة الأطفال المصابين"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تنتقل يرقات الديدان الشعرية (التريخينيلا) عند تناول لحوم غير مطهوة جيداً وتستقر في أنسجة العضلات."
-    },
-    {
-        question: "أي من الديدان الأسطوانية الآتية تصيب الأطفال بكثرة وتضع الأنثى بيوضها ليلاً قريباً من فتحة الشرج؟",
-        options: ["الدودة الدبوسية", "دودة الفيلاريا", "دودة البلهارسيا", "دودة العلق الطبي"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تعيش الديدان الدبوسية في أمعاء الإنسان وتنتقل بسهولة بين الأطفال بسبب حكة منطقة الشرج ليلاً."
-    },
-    {
-        question: "ما وسيلة الحركة والتغذية في الدوارات (العجليات) المائية؟",
-        options: ["الأهداب", "الأسواط", "الأقدام الكاذبة", "السباحة بالدفع النفاث"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تستخدم الدوارات حلقة من الأهداب حول الفم للحركة في الماء ودفع الغذاء نحو القناة الهضمية."
-    },
-    {
-        question: "غشاء يحيط بالأعضاء الداخلية للرخويات ويفرز كربونات الكالسيوم لتكوين الصدفة:",
-        options: ["العباءة", "الطاحنة", "السيفون", "السرج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "العباءة غشاء نسيجي يحيط بالأعضاء الداخلية للرخويات ويفرز الصدفة في معظمها."
-    },
-    {
-        question: "تركيب يشبه اللسان مزود بصفوف من الأسنان تستخدمه العديد من الرخويات (مثل الحلزون) في قشط وجمع الطعام:",
-        options: ["الطاحنة", "العباءة", "السيفون", "الحوصلة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "الطاحنة عضو تغذية في الرخويات (عدا ذات المصراعين) يُستخدم لكشط الطحالب أو ثقب أصداف الحيوانات الأخرى."
-    },
-    {
-        question: "الجزء الإخراجي الذي يخلص الرخويات والديدان الحلقية من الفضلات ويساعد على اتزان الماء هو:",
-        options: ["النفريديا", "الخلايا اللهبية", "أنابيب ملبيجي", "الفجوة المنقبضة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تُعد النفريديا عضو الإخراج في كل من الرخويات والديدان الحلقية."
-    },
-    {
-        question: "أي الرخويات التالية يمتلك جهاز دوران مغلقاً ودماغاً معقداً وعيوناً متطورة ويسبح بالدفع النفاث عبر السيفون؟",
-        options: ["الأخطبوط والحبار (رأسية القدم)", "المحار وبلح البحر (ذات المصراعين)", "الحلزون وأذن البحر (بطنية القدم)", "الإسفنج"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "معظم الرخويات جهازها الدوري مفتوح، باستثناء طائفة رأسية القدم (الأخطبوط والحبار والسبيدج) التي تمتلك جهاز دوران مغلقاً لنقل الأكسجين بسرعة."
-    },
-    {
-        question: "تُعد طائفة ............. أكبر طوائف شعبة الرخويات وتضم الحلزون وأذن البحر:",
-        options: ["بطنية القدم", "ذات المصراعين", "رأسية القدم", "عديدة الأصداف"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "بطنية القدم هي أكبر طائفة في الرخويات، ومعظم أفرادها يمتلكون صدفة واحدة، بينما الرخويات ذات المصراعين (المحار) تمتلك صدفتين."
-    },
-    {
-        question: "ماذا يحدث في مياه المحيطات عند قلة أعداد المحار الصلب (ذات المصراعين) بسبب افتراس نجم البحر أو التلوث؟",
-        options: ["نمو الطحالب وتكاثرها بشكل كبير وتلوث المياه", "زيادة صفاء مياه المحيطات", "انخفاض نسبة ثاني أكسيد الكربون", "اختفاء نجم البحر"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "المحار حيوان ترشيحي يرشح الماء ويتغذى على الطحالب والعوالق؛ لذا ينقي المياه ويُستخدم في مراقبة جودة الماء."
-    },
-    {
-        question: "حيوان بحري رخوي يفرز مادة حبرية في الماء للتمويه والهرب من المفترسات:",
-        options: ["الأخطبوط والحبار", "المحار", "الإسقلوب", "الحلزون"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "رأسية القدم كالأخطبوط والحبار تطلق سحابة من الحبر لتشتيت انتباه المفترسات أثناء هروبها."
-    },
-    {
-        question: "تتميز الديدان الحلقية (مثل دودة الأرض) عن الديدان الأسطوانية بامتلاكها:",
-        options: ["تجويفاً جسمياً حقيقياً وتقسيماً في الجسم", "تجويفاً جسمياً كاذباً", "جهاز دوران مفتوحاً", "عدم وجود جهاز إخراجي"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "الديدان الحلقية مقسمة إلى حلقات متكررة وتمتلك تجويفاً جسمياً حقيقياً وجهاز دوران مغلقاً."
-    },
-    {
-        question: "قام مجموعة من الطلاب بتشريح إحدى الديدان فوجدوا أن جهازها الهضمي يحوي حوصلة لتخزين الطعام وقانصة لطحنه، إلى أي شعبة تنتمي؟",
-        options: ["الديدان الحلقية (دودة الأرض)", "الديدان المفلطحة", "الديدان الأسطوانية", "الديدان الشريطية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "يمر التراب والغذاء في دودة الأرض عبر البلعوم إلى الحوصلة للتخزين ثم إلى القانصة العضلية لطحنه."
-    },
-    {
-        question: "حلقات منتفخة متخصصة في جسم دودة الأرض تنتج الشرنقة التي توضع فيها البيوض المخصبة:",
-        options: ["السرج", "الأهلب", "النفريديا", "الطاحنة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "السرج منطقة منتفخة من الحلقات في دودة الأرض تفرز المخاط وتكوّن الشرنقة لحماية البيوض."
-    },
-    {
-        question: "ديدان تُصنف ضمن شعبة الديدان الحلقية وتفرز مواد كيميائية في لعابها تمنع تجلط الدم وتساعد على استمرار سريانه بعد العمليات الجراحية:",
-        options: ["دودة العلق الطبي", "دودة الإسكارس", "دودة البلاناريا", "الدودة الشريطية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "تتبع دودة العلق الطبي طائفة العلقيات (من الديدان الحلقية) وتُستخدم طبياً لمنع تخثر الدم وتخفيف التورم."
-    },
-    {
-        question: "الديدان الحلقية البحرية التي تمتلك أقداماً جانبية وأشواكاً كثيرة وتعمل على تحويل بقايا المواد العضوية في المحيطات إلى ثاني أكسيد الكربون:",
-        options: ["عديدة الأشواك (الديدان البحرية)", "قليلة الأشواك (دودة الأرض)", "العلقيات", "الديدان الأسطوانية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "طائفة عديدة الأشواك تعيش في البيئات البحرية وتساعد في تهوية الرواسب وإعادة تدوير المواد العضوية."
-    },
-    {
-        question: "أي الأزواج الآتية يمثل حيوانين يمتلك كلاهما جهاز دوران مغلقاً وتجويفاً جسمياً حقيقياً؟",
-        options: ["دودة الأرض والأخطبوط", "دودة الأرض والحلزون", "دودة الأرض والإسكارس", "الحلزون والإسكارس"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "الديدان والرخويات",
-        explanation: "دودة الأرض (من الديدان الحلقية) والأخطبوط والحبار (من رأسية القدم في الرخويات) كلاهما حقيقي التجويف وله جهاز دوران مغلق."
-    },
-            {
-        question: "تساعد عملية الانسلاخ دورياً في مفصليات الأرجل مثل العقرب والجراد على:",
-        options: ["النمو", "حماية الأنسجة الداخلية", "تقليل تبخر الماء", "إخراج الفضلات النيتروجينية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الهيكل الخارجي للمفصليات صلب وغير حي فلا ينمو مع الحيوان؛ لذلك تطرحه المفصليات بعملية الانسلاخ لتتمكن من النمو."
-    },
-    {
-        question: "مادة كيميائية متخصصة تفرزها المفصليات مثل النمل للتواصل وتحديد مسارات الغذاء وجذب شريك التزاوج:",
-        options: ["الفرمونات", "الهرمونات", "الإنزيمات", "المخاط"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الفرمونات مواد كيميائية تفرزها الأفراد وتؤثر في سلوك أفراد النوع نفسه كالتتبع والتزاوج والإنذار."
-    },
-    {
-        question: "ما التركيب الإخراجي الذي يخلص الحشرات والعناكب ومفصليات اليابسة من الفضلات ويساعد على ثبات اتزان الماء في الجسم؟",
-        options: ["أنابيب ملبيجي", "الخلايا اللهبية", "النفريديا", "الأقدام الأنبوبية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تتصل أنابيب ملبيجي بالقناة الهضمية في مفصليات اليابسة وتنقي الدم من الفضلات وتعيد امتصاص الماء."
-    },
-    {
-        question: "أي من الصفات الآتية تشترك فيها مفصليات الأرجل مع الديدان الحلقية؟",
-        options: ["تقسيم الجسم إلى قطع", "وجود هيكل خارجي من الكايتين", "جهاز دوران مغلق", "التنفس بالقصبات الهوائية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تشترك المفصليات والديدان الحلقية في تقسيم الجسم والتناظر الجانبي والتجويف الجسمي الحقيقي والفم البدائي."
-    },
-    {
-        question: "ما نوع جهاز الدوران في الحشرات ومعظم مفصليات الأرجل؟",
-        options: ["جهاز دوران مفتوح", "جهاز دوران مغلق", "جهاز وعائي مائي", "لا يوجد جهاز دوران"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تعتمد المفصليات على جهاز دوران مفتوح لنقل الغذاء والهرمونات، بينما تنقل الأكسجين مباشرة للأنسجة عبر القصبات الهوائية أو الرئات الكتبية أو الخياشيم."
-    },
-    {
-        question: "ما وظيفة العيون البسيطة الموجودة على رأس الجرادة والحشرات؟",
-        options: ["التمييز بين الضوء والظلام", "رؤية الألوان بدقة", "تحديد الحركة السريعة للفرائس", "مسح الأرض أثناء الطيران"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تكتشف العيون البسيطة وجود الضوء والظلام فقط، بينما تقوم العيون المركبة السداسية بتكوين الصور ورصد الحركة."
-    },
-    {
-        question: "مخلوق يعيش على الشاطئ، له زوجان من قرون الاستشعار، ويتنفس بالخياشيم، وله عينان مركبتان وخمسة أزواج من الأرجل؛ ينتمي لطائفة:",
-        options: ["القشريات", "العنكبيات", "الحشرات", "ذوات الأرجل المئة"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "القشريات (كجراد البحر والسرطان والروبيان وقمل الخشب) تتميز بوجود زوجين من قرون الاستشعار والتنفس بالخياشيم."
-    },
-    {
-        question: "التركيب الأمامي في جراد البحر والسرطان الذي تحور للإمساك بالغذاء وتفتيته والدفاع عن النفس:",
-        options: ["الكلابات (القدم الكلابية)", "العوامات القدمية", "اللواسع", "المغازل"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الزوج الأول من الأرجل في جراد البحر تحور إلى كلابات قوية للإمساك بالفريسة وتحطيمها، بينما العوامات القدمية خلف البطن للتكاثر والسباحة."
-    },
-    {
-        question: "من القشريات البحرية الجالسة التي تلصق نفسها بالصخور والسفن وتستخدم أرجلها لتوجيه الغذاء نحو الفم:",
-        options: ["البرنقيل", "جراد البحر", "الروبيان", "قمل الخشب"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "البرنقيل حيوان قشري جالس يحيط نفسه بصفائح كلسية ويحرك أرجله الريشية لتصفية العوالق نحو فمه."
-    },
-    {
-        question: "تتبادل العقارب والعناكب الغازات وتتنفس على اليابسة عن طريق جيوب كيسية ذات ثنيات تشبه صفحات الكتاب تُسمى:",
-        options: ["الرئات الكتبية", "القصبات الهوائية", "الخياشيم", "الجلد الرطب"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تتنفس العنكبيات بواسطة الرئات الكتبية (أو القصبات الهوائية في بعضها) لزيادة مساحة سطح تبادل الغازات."
-    },
-    {
-        question: "مفصليات يتكون جسمها من منطقتين (رأس-صدر وبطن)، وليس لها قرون استشعار، ولها 6 أزواج من الزوائد المفصلية:",
-        options: ["العنكبيات (العناكب والعقارب والقراد)", "الحشرات", "القشريات", "ذوات الأرجل الألف"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "العنكبيات تفتقر لقرون الاستشعار ولها 6 أزواج من الزوائد (لواقط فمية، لوامس قدمية، و4 أزواج من أرجل المشي)."
-    },
-    {
-        question: "ما وظيفة المغازل الموجودة في نهاية بطن العنكبوت؟",
-        options: ["تكوين خيوط الحرير", "الدفاع واللسع", "التخلص من الفضلات", "الإحساس بالاهتزازات"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "المغازل تراكيب في نهاية بطن العنكبوت تغزل الحرير السائل المفرز من الغدد الحريرية لبناء الشبكة وحفظ البيوض."
-    },
-    {
-        question: "طفيل خارجي يتبع طائفة العنكبيات يخزن بعض مسببات الأمراض (مثل مرض لايم) وينقلها للعائل عند لدغه وامتصاص دمه:",
-        options: ["القراد", "الحلم", "العقرب", "البرغوث"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "القراد من العنكبيات الطفيلية التي تتغذى على الدم وتنقل بكتيريا مرض لايم وحمى جبال روكي."
-    },
-    {
-        question: "مفصليات سداسية الأرجل (3 أزواج من الأرجل) ويتكون جسمها من ثلاث مناطق (رأس، صدر، بطن) ولها زوج من قرون الاستشعار:",
-        options: ["الحشرات", "العنكبيات", "القشريات", "عديدة الأرجل"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تتميز الحشرات بأن جسمها مقسم إلى ثلاث مناطق وتملك 3 أزواج من الأرجل المفصلية متصلة بمنطقة الصدر."
-    },
-    {
-        question: "عند فحص الجهاز التنفسي للخنافس والجراد بالمجهر التشريحي تجده عبارة عن شبكة أنابيب متفرعة تُسمى:",
-        options: ["قصبات هوائية", "رئات كتبية", "خياشيم", "حويصلات هوائية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تتنفس الحشرات عن طريق القصبات الهوائية التي تفتح للخارج عبر الثغور التنفسية."
-    },
-    {
-        question: "ما سبب عدم غرق صرصور الماء وقدرته على المشي فوق سطح الماء دون أن يغوص؟",
-        options: ["وجود وسائد قدمية مغطاة بشعيرات لا يلتصق بها الماء", "خفة وزنه ووجود أجنحة", "جسمه المغطى بالكايتين", "امتلاكه مثانة هوائية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تمتلك أرجل صرصور الماء شعيرات دقيقة تطرد الماء وتستفيد من خاصية التوتر السطحي للماء."
-    },
-    {
-        question: "يستطيع الذباب المنزلي المشي على الأسقف المقلوبة والزجاج الأملس بسبب وجود:",
-        options: ["وسائد لاصقة في نهاية الأرجل", "مخالب حادة فقط", "عوامات قدمية", "أشواك كلسية"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تحتوي أرجل الذباب المنزلي على وسائد تفرز مادة لزجة تمكّنه من الالتصاق بالأسطح الملساء والمقلوبة."
-    },
-    {
-        question: "ما نوع أجزاء الفم في النمل الأبيض والجراد والخنافس؟",
-        options: ["فم قارض", "فم أنبوبي", "فم إسفنجي", "فم ثاقب ماص"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الفم القارض مزود بفكوك علوية قوية لتمزيق وتقطيع أنسجة النباتات والحيوانات، ويوجد في الجراد والنمل والخنافس."
-    },
-    {
-        question: "ما نوع أجزاء الفم في البعوض والبق والبراغيث؟",
-        options: ["فم ثاقب ماص", "فم أنبوبي", "فم إسفنجي", "فم قارض"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "تحورت أجزاء الفم في البعوض والبق إلى أنبوب دقيق يشبه الإبرة لثقب الجلد أو النبات وامتصاص السوائل."
-    },
-    {
-        question: "ما نوع أجزاء الفم في الذباب المنزلي وذبابة الفاكهة؟",
-        options: ["فم إسفنجي", "فم أنبوبي", "فم قارض", "فم ثاقب ماص"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الطرف الطري للفم الإسفنجي يعمل كالإسفنجة في لعق ولحس السوائل والأغذية المذابة."
-    },
-    {
-        question: "أي من أطوار التحول الكامل في الحشرات (مثل الفراشة) يكون ساكناً داخل الشرنقة ولا يتغذى وتحدث فيه إعادة بناء للأنسجة؟",
-        options: ["العذراء", "اليرقة", "الحورية", "البيضة"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "يمر التحول الكامل بأربع مراحل: بيضة -> يرقة -> عذراء داخل شرنقة (لا تتغذى) -> حشرة بالغة."
-    },
-    {
-        question: "بيضة ثم حورية غير ناضجة جنسياً تشبه الحشرة البالغة ثم انسلاخ ثم حشرة بالغة؛ هذا يصف:",
-        options: ["التحول الناقص (كما في الجراد)", "التحول الكامل (كما في الفراشة)", "التكاثر العذري", "التجدد"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "التحول الناقص يتكون من ثلاث مراحل فقط (بيضة، حورية، حشرة بالغة) ويحدث في الجراد واليعسوب والصرصور."
-    },
-    {
-        question: "يعتمد عدد أصوات صرصور الليل على درجة الحرارة بحيث يمكن تقديرها بالفهرنهايت بإضافة 40 إلى عدد الأصوات في 15 ثانية؛ إذا أصدر 120 صوتاً في الدقيقة، فكم تكون درجة الحرارة؟",
-        options: ["70", "90", "110", "50"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "الدقيقة = 60 ثانية، وبقسمة 120 صوتاً ÷ 4 فترات (كل فترة 15 ثانية) = 30 صوتاً في 15 ثانية؛ نضيف 30 + 40 = 70 درجة فهرنهايت."
-    },
-    {
-        question: "أي من المخلوقات الآتية يُعد أقرب في التصنيف إلى الدودة الشوكية (من الديدان الحلقية) بسبب تقسيم الجسم والتجويف الحقيقي؟",
-        options: ["الجراد (المفصليات)", "نجم البحر", "البلاناريا", "الدودة الكبدية"],
-        correctIndex: 0,
-        year: "1447",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "المفصليات والديدان الحلقية تشترك في أن أجسامها مقسمة وذات تجويف جسمي حقيقي وفم بدائي."
-    },
-    {
-        question: "من الأمراض البكتيرية الخطيرة التي ينقلها ذباب المنزل ميكانيكياً عند وقوفه على الطعام المكشوف:",
-        options: ["حمى التيفوئيد والكوليرا", "الملاريا", "النوم الإفريقي", "الحمى الصفراء"],
-        correctIndex: 0,
-        year: "1446",
-        subject: "أحياء 1",
-        lesson: "المفصليات",
-        explanation: "ينقل ذباب المنزل مسببات أمراض الجهاز الهضمي مثل حمى التيفوئيد والكوليرا والزحار، بينما ينقل البعوض الملاريا والحمى الصفراء."
-    }
+      // الكيمياء
+      { id: 4, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1445 هـ", text: "ما نوع الرابطة الكيميائية التي تنشأ نتيجة انتقال الإلكترونات بين الذرات؟", options: ["تساهمية قطبية", "أيونية", "تساهمية نقية", "هيدروجينية"], answer: 1, explain: "الرابطة الأيونية تنشأ بفقد ذرة واكتساب أخرى للإلكترونات وتكوين أيونات متخالفة الشحنة." },
+      { id: 5, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1446 هـ", text: "ما قيمة الرقم الهيدروجيني (pH) لمحلول متعادل عند درجة 25°C؟", options: ["2", "7", "10", "14"], answer: 1, explain: "المحلول المتعادل عند 25°C تكون قيمة pH له مساوية لـ 7." },
+      { id: 6, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1445 هـ", text: "ما الصيغة العامة للألكانات المشبعة؟", options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"], answer: 1, explain: "الألكانات هيدروكربونات مشبعة وصيغتها العامة CnH2n+2." },
 
+      // الفيزياء
+      { id: 7, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1446 هـ", text: "إذا تحرك جسم بسرعة ثابتة في خط مستقيم، فإن محصلة القوى المؤثرة عليه تساوي:", options: ["صفرًا", "كتلة الجسم × السرعة", "قوة الجاذبية", "قوة الاحتكاك فقط"], answer: 0, explain: "بحسب قانون نيوتن الأول، يبقى الجسم على حالته الحركية ما لم تؤثر فيه محصلة قوى غير صفرية." },
+      { id: 8, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1445 هـ", text: "وحدة قياس القوة في النظام الدولي للوحدات (SI) هي:", options: ["الجول", "الواط", "النيوتن", "الباسكال"], answer: 2, explain: "وحدة قياس القوة في النظام الدولي هي النيوتن (N)." },
+      { id: 9, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1446 هـ", text: "أي الموجات التالية لا تحتاج إلى وسط مادي للانتقال؟", options: ["موجات الصوت", "موجات الماء", "الموجات الكهرومغناطيسية", "الموجات الزلزالية الطولية"], answer: 2, explain: "الموجات الكهرومغناطيسية تنتقل في الفراغ ولا تحتاج إلى وسط مادي." },
 
-
-
-
-
-
-
+      // الرياضيات
+      { id: 10, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1446 هـ", text: "إذا كانت د(س) = 2س + 3، فما قيمة د(4)؟", options: ["8", "10", "11", "14"], answer: 2, explain: "بالتعويض المباشر: د(4) = 2(4) + 3 = 8 + 3 = 11." },
+      { id: 11, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1445 هـ", text: "ما مشتقة الدالة ف(س) = س³ بالنسبة إلى س؟", options: ["س²", "2س²", "3س²", "3س"], answer: 2, explain: "مشتقة سⁿ هي ن · سⁿ⁻¹، إذن مشتقة س³ تساوي 3س²." },
+      { id: 12, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1446 هـ", text: "ما ميل المستقيم الموازي للمستقيم الذي معادلته ص = 5س - 2؟", options: ["-2", "2", "5", "-5"], answer: 2, explain: "في معادلة الميل والمقطع (ص = م س + ب)، الميل هو معامل س ويساوي 5." }
     ];
 
-    let currentSubject = 'all';
-    let currentLesson = 'all';
-    let score = 0;
-    let answered = 0;
-    const letters = ['أ', 'ب', 'ج', 'د'];
+    let activeList = [], currentIdx = 0, answered = false, resultsLog = [];
+    let mistakes = JSON.parse(localStorage.getItem("tahseeli_mistakes") || "[]");
+    let timerInterval = null, remainingSec = 0;
 
-    function shuffleArray(array) {
-        const arr = array.map((item, idx) => ({ text: item, isCorrect: idx === 0 }));
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
+    function updateMistakesBadge() {
+      document.getElementById("mistakesCount").textContent = mistakes.length;
+    }
+    updateMistakesBadge();
+
+    function hideAllPanels() {
+      ["simPanel", "selfPanel", "teacherPanel", "quizPanel", "resultPanel"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
     }
 
-    function renderLessonButtons() {
-        const lessonContainer = document.getElementById('lesson-filters');
-        if (currentSubject === 'all') {
-            lessonContainer.classList.remove('show');
-            lessonContainer.innerHTML = '';
-            return;
+    function openSimPanel() {
+      hideAllPanels();
+      document.getElementById("simPanel").classList.remove("hidden");
+    }
+
+    function startCustomSim() {
+      const mins = Math.max(1, parseInt(document.getElementById("simMinutes").value || "15", 10) || 15);
+      beginSession(buildOrderedComprehensivePool(), mins * 60, "محاكي الاختبار التحصيلي الشامل", false);
+    }
+
+    function openSelfPanel() {
+      hideAllPanels();
+      updateMistakesBadge();
+      document.getElementById("selfPanel").classList.remove("hidden");
+    }
+
+    function openTeacherPanel() {
+      hideAllPanels();
+      document.getElementById("teacherPanel").classList.remove("hidden");
+    }
+
+    function handleTeacherTypeChange() {
+      const type = document.getElementById("teacherExamType").value;
+      const subjSelect = document.getElementById("teacherSubject");
+      const minsInput = document.getElementById("teacherMinutes");
+      const titleInput = document.getElementById("examTitle");
+
+      if (type === "comprehensive") {
+        subjSelect.value = "sim";
+        minsInput.value = 30;
+        if (!titleInput.value || titleInput.value === "اختبار تحصيلي تجريبي") {
+          titleInput.value = "اختبار تحصيلي شامل";
         }
+      } else {
+        minsInput.value = 10;
+      }
+    }
 
-        const subjectQuestions = questionsBank.filter(q => q.subject === currentSubject);
-        const lessons = [...new Set(subjectQuestions.map(q => q.lesson).filter(Boolean))];
-
-        if (lessons.length === 0) {
-            lessonContainer.classList.remove('show');
-            lessonContainer.innerHTML = '';
-            return;
-        }
-
-        let html = `<button class="lesson-btn ${currentLesson === 'all' ? 'active' : ''}" onclick="filterByLesson('all', this)">كل الدروس (${subjectQuestions.length})</button>`;
-        lessons.forEach(lesson => {
-            const count = subjectQuestions.filter(q => q.lesson === lesson).length;
-            const isActive = currentLesson === lesson ? 'active' : '';
-            html += `<button class="lesson-btn ${isActive}" onclick="filterByLesson('${lesson}', this)">${lesson} (${count})</button>`;
+    function buildOrderedComprehensivePool() {
+      const order = ["biology", "chemistry", "physics", "math"];
+      const grouped = {};
+      order.forEach(s => { grouped[s] = QUESTIONS.filter(q => q.subject === s); });
+      const maxLen = Math.max(...order.map(s => grouped[s].length));
+      const orderedPool = [];
+      for (let i = 0; i < maxLen; i++) {
+        order.forEach(s => {
+          if (grouped[s][i]) orderedPool.push(grouped[s][i]);
         });
-
-        lessonContainer.innerHTML = html;
-        lessonContainer.classList.add('show');
+      }
+      return orderedPool;
     }
 
-    function renderQuestions() {
-        const container = document.getElementById('questions-container');
-        container.innerHTML = '';
-        score = 0;
-        answered = 0;
-        updateStats();
+    function startCustomSelf() {
+      const subj = document.getElementById("selfSubject").value;
+      const mins = parseInt(document.getElementById("selfMinutes").value || "5", 10);
+      const pool = subj === "all" ? buildOrderedComprehensivePool() : QUESTIONS.filter(q => q.subject === subj);
+      beginSession(pool, mins * 60, "اختبار اختبر نفسك", false);
+    }
 
-        let filtered = currentSubject === 'all'
-            ? questionsBank
-            : questionsBank.filter(q => q.subject === currentSubject);
+    function startQuiz(mode) {
+      const pool = QUESTIONS.filter(q => q.subject === mode);
+      beginSession(pool, 6 * 60, "اختبار تدريبي", false);
+    }
 
-        if (currentSubject !== 'all' && currentLesson !== 'all') {
-            filtered = filtered.filter(q => q.lesson === currentLesson);
+    function startMistakesQuiz() {
+      if (!mistakes.length) {
+        alert("لا توجد أخطاء محفوظة حاليًا للتدرب عليها.");
+        return;
+      }
+      const pool = QUESTIONS.filter(q => mistakes.includes(q.id));
+      beginSession(pool, 5 * 60, "التدرب على الأخطاء السابقة", false);
+    }
+
+    function beginSession(pool, seconds, customTitle = "", shuffle = false) {
+      if (!pool.length) {
+        alert("لا توجد أسئلة مضافة في هذا القسم بعد.");
+        return;
+      }
+      hideAllPanels();
+      document.getElementById("activeExamTitle").textContent = customTitle;
+      activeList = shuffle ? [...pool].sort(() => Math.random() - 0.5) : [...pool];
+      currentIdx = 0;
+      resultsLog = [];
+      remainingSec = seconds;
+      document.getElementById("quizPanel").classList.remove("hidden");
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        remainingSec--;
+        updateTimerText();
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          finishQuiz();
         }
+      }, 1000);
+    }
 
-        document.getElementById('total-count').textContent = filtered.length;
+    function updateTimerText() {
+      const m = String(Math.floor(Math.max(0, remainingSec) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, remainingSec) % 60).padStart(2, "0");
+      document.getElementById("timerText").textContent = `${m}:${s}`;
+    }
 
-        if (filtered.length === 0) {
-            container.innerHTML = '<div class="question-card" style="text-align:center; color:var(--text-muted);">جاري رفع أسئلة هذا المقرر قريباً...</div>';
-            return;
+    function renderQuestion() {
+      answered = false;
+      const q = activeList[currentIdx];
+      document.getElementById("qBadge").textContent = `${q.subjectAr} • سؤال ${currentIdx + 1} من ${activeList.length}`;
+      document.getElementById("qYear").textContent = q.year;
+      document.getElementById("qText").textContent = q.text;
+      document.getElementById("qExplain").classList.add("hidden");
+
+      const optsDiv = document.getElementById("qOptions");
+      optsDiv.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(idx, btn);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx, btnEl) {
+      if (answered) return;
+      answered = true;
+      const q = activeList[currentIdx];
+      const allBtns = document.querySelectorAll("#qOptions .opt-btn");
+      const isCorrect = idx === q.answer;
+
+      allBtns[q.answer].classList.add("correct");
+      if (!isCorrect) {
+        btnEl.classList.add("wrong");
+        if (!mistakes.includes(q.id)) {
+          mistakes.push(q.id);
+          localStorage.setItem("tahseeli_mistakes", JSON.stringify(mistakes));
+          updateMistakesBadge();
         }
+      } else {
+        mistakes = mistakes.filter(id => id !== q.id);
+        localStorage.setItem("tahseeli_mistakes", JSON.stringify(mistakes));
+        updateMistakesBadge();
+      }
 
-        filtered.forEach((q, qIndex) => {
-            const card = document.createElement('div');
-            card.className = 'question-card';
-
-            const shuffledOptions = shuffleArray(q.options);
-
-            let optionsHTML = '';
-            shuffledOptions.forEach((opt, optIdx) => {
-                optionsHTML += `
-                    <button class="option-btn" data-correct="${opt.isCorrect}" onclick="checkAnswer(this, ${qIndex})">
-                        <span class="option-letter">${letters[optIdx]}</span>
-                        <span>${opt.text}</span>
-                    </button>
-                `;
-            });
-
-            const lessonBadge = q.lesson ? `<span class="badge badge-lesson">${q.lesson}</span>` : '';
-
-            card.innerHTML = `
-                <div class="q-meta">
-                    <span class="badge badge-subject">${q.subject}</span>
-                    ${lessonBadge}
-                    <span class="badge badge-year">تجميعات ${q.year}</span>
-                </div>
-                <div class="q-text">${qIndex + 1}. ${q.question}</div>
-                <div class="options-grid" id="options-${qIndex}">
-                    ${optionsHTML}
-                </div>
-                <div class="explanation-box" id="exp-${qIndex}">
-                    <strong>التوضيح العلمي:</strong> ${q.explanation}
-                </div>
-            `;
-            container.appendChild(card);
-        });
+      resultsLog.push({ subjectAr: q.subjectAr, correct: isCorrect });
+      const exp = document.getElementById("qExplain");
+      exp.textContent = "التوضيح: " + q.explain;
+      exp.classList.remove("hidden");
     }
 
-    function checkAnswer(selectedBtn, qIndex) {
-        const grid = document.getElementById(`options-${qIndex}`);
-        const buttons = grid.querySelectorAll('.option-btn');
-        const isCorrect = selectedBtn.getAttribute('data-correct') === 'true';
-
-        answered++;
-        if (isCorrect) {
-            score++;
-            selectedBtn.classList.add('correct');
-        } else {
-            selectedBtn.classList.add('wrong');
-            buttons.forEach(btn => {
-                if (btn.getAttribute('data-correct') === 'true') {
-                    btn.classList.add('correct');
-                }
-            });
-        }
-
-        buttons.forEach(btn => btn.disabled = true);
-        document.getElementById(`exp-${qIndex}`).classList.add('show');
-        updateStats();
+    function nextQuestion() {
+      if (currentIdx + 1 < activeList.length) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
     }
 
-    function updateStats() {
-        document.getElementById('score').textContent = score;
-        document.getElementById('answered').textContent = answered;
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      hideAllPanels();
+      const total = resultsLog.length;
+      const right = resultsLog.filter(r => r.correct).length;
+      const pct = total ? Math.round((right / total) * 100) : 0;
+
+      document.getElementById("scoreSummary").textContent = `درجتك: ${right} من ${total} (${pct}%)`;
+
+      const map = {};
+      resultsLog.forEach(r => {
+        if (!map[r.subjectAr]) map[r.subjectAr] = { right: 0, total: 0 };
+        map[r.subjectAr].total++;
+        if (r.correct) map[r.subjectAr].right++;
+      });
+
+      let html = "<div style='margin-top:10px;'><strong>تحليل الأداء حسب المادة:</strong><ul>";
+      Object.keys(map).forEach(subj => {
+        const sPct = Math.round((map[subj].right / map[subj].total) * 100);
+        html += `<li>${subj}: ${map[subj].right}/${map[subj].total} (${sPct}%)</li>`;
+      });
+      html += "</ul></div>";
+      document.getElementById("subjectBreakdown").innerHTML = html;
+      document.getElementById("resultPanel").classList.remove("hidden");
     }
 
-    function filterQuestions(subject, btnElement) {
-        currentSubject = subject;
-        currentLesson = 'all';
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btnElement.classList.add('active');
-        renderLessonButtons();
-        renderQuestions();
+    function generateWhatsAppLink() {
+      const examType = document.getElementById("teacherExamType").value;
+      const typeLabel = examType === "comprehensive" ? "اختبار تحصيلي شامل" : "اختبار لمدة محددة";
+      const rawTitle = document.getElementById("examTitle").value.trim() || typeLabel;
+      const title = encodeURIComponent(rawTitle);
+      const subj = document.getElementById("teacherSubject").value;
+      const mins = Math.max(1, parseInt(document.getElementById("teacherMinutes").value || (examType === "comprehensive" ? "30" : "10"), 10));
+      const baseUrl = window.location.href.split("?")[0].replace(/^Https:/i, "https:");
+      const examUrl = `${baseUrl}?mode=${subj}&mins=${mins}&type=${examType}&title=${title}`;
+      const msg = encodeURIComponent(`${typeLabel}: (${rawTitle}) • المدة: ${mins} دقيقة\nابدأ الحل من هنا:\n${examUrl}`);
+      const waUrl = `https://wa.me/?text=${msg}`;
+
+      const box = document.getElementById("teacherLinkBox");
+      box.innerHTML = `<div><strong>النوع:</strong> ${typeLabel} • <strong>المدة:</strong> ${mins} دقيقة<br><strong>رابط الاختبار الجاهز:</strong><br><span style="word-break:break-all;">${examUrl}</span></div>
+        <div style="margin-top:10px;"><a href="${waUrl}" target="_blank" class="primary-btn" style="display:inline-block;text-decoration:none;">إرسال عبر واتساب الآن</a></div>`;
+      box.classList.remove("hidden");
     }
 
-    function filterByLesson(lesson, btnElement) {
-        currentLesson = lesson;
-        document.querySelectorAll('.lesson-btn').forEach(b => b.classList.remove('active'));
-        btnElement.classList.add('active');
-        renderQuestions();
+    function resetHome() {
+      clearInterval(timerInterval);
+      hideAllPanels();
     }
 
-    function resetQuiz() {
-        renderQuestions();
-    }
-</script>
-
-<!-- استدعاء ملفات المقررات الأخرى -->
-<script src="q21.js?v=1"></script>
-<script src="q22.js?v=8"></script>
-<script src="q3.js?v=1"></script>
-<script src="qeco.js?v=1"></script>
-<script src="exam.js?v=5"></script>
-
-<script>
-    renderQuestions();
-</script>
-
+    (function checkExamUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get("mode");
+      const mins = Math.max(1, parseInt(params.get("mins") || "10", 10) || 10);
+      const rawTitle = params.get("title");
+      const decodedTitle = rawTitle ? decodeURIComponent(rawTitle).trim() : "اختبار مرسل عبر الرابط";
+      if (mode) {
+        const pool = mode === "sim" ? buildOrderedComprehensivePool() : QUESTIONS.filter(q => q.subject === mode);
+        beginSession(pool, mins * 60, decodedTitle, false);
+      }
+    })();
+  </script>
 </body>
 </html>
