@@ -483,5 +483,27 @@ window.questionsBank = QUESTIONS;
   <script src="q3.js"></script>
   <script src="qeco.js"></script>
   <script src="chem1.js"></script>
+  <script>
+(function() {
+  const bank = window.questionsBank || (typeof questionsBank !== "undefined" ? questionsBank : []);
+  bank.forEach((q, idx) => {
+    if (!q) return;
+    if (!q.id) q.id = "ext_" + (idx + 1);
+    if (!q.text && q.question) q.text = q.question;
+    if (!q.question && q.text) q.question = q.text;
+    if (Array.isArray(q.options) && typeof q.answer !== "number" && typeof q.correctIndex === "number") {
+      q.answer = q.correctIndex;
+    }
+    if (!q.explain && q.explanation) q.explain = q.explanation;
+    if (!q.subjectAr && q.subject) q.subjectAr = q.subject;
+  });
+  if (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) {
+    bank.forEach(q => {
+      if (!QUESTIONS.includes(q)) QUESTIONS.push(q);
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
