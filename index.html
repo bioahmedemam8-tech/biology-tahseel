@@ -233,7 +233,8 @@
       { id: 11, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1445 هـ", text: "ما مشتقة الدالة ف(س) = س³ بالنسبة إلى س؟", options: ["س²", "2س²", "3س²", "3س"], answer: 2, explain: "مشتقة سⁿ هي ن · سⁿ⁻¹، إذن مشتقة س³ تساوي 3س²." },
       { id: 12, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1446 هـ", text: "ما ميل المستقيم الموازي للمستقيم الذي معادلته ص = 5س - 2؟", options: ["-2", "2", "5", "-5"], answer: 2, explain: "في معادلة الميل والمقطع (ص = م س + ب)، الميل هو معامل س ويساوي 5." }
     ];
-const questionsBank = QUESTIONS;
+window.questionsBank = QUESTIONS;
+
 
     let activeList = [], currentIdx = 0, answered = false, resultsLog = [];
     let mistakes = JSON.parse(localStorage.getItem("tahseeli_mistakes") || "[]");
