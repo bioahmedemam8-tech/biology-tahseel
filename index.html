@@ -4,297 +4,506 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة التحصيلي التفاعلية</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0d9488;
+      --accent: #2563eb;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #0d9488);
+      color: #fff; padding: 20px 16px; text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px 40px; }
+    .top-actions {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .action-btn {
+      border: none; border-radius: 14px; padding: 14px 16px; color: #fff;
+      font-weight: 700; font-size: 1rem; cursor: pointer; text-align: right;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .btn-sim { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-self { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .btn-teacher { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .section-title { font-size: 1.1rem; font-weight: 700; margin: 22px 0 10px; }
+    .subjects-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .subj-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer;
+    }
+    .subj-card:hover { border-color: var(--primary); }
+    .subj-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .subj-card span { font-size: 0.85rem; color: var(--muted); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .badge {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .q-box { margin-top: 12px; }
+    .opt-btn {
+      display: block; width: 100%; text-align: right; margin: 8px 0;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f8fafc; cursor: pointer; font-size: 0.98rem;
+    }
+    .opt-btn:hover { background: #f1f5f9; }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--ok); color: #14532d; font-weight: 700; }
+    .opt-btn.wrong { background: #fee2e2; border-color: var(--bad); color: #7f1d1d; font-weight: 700; }
+    .explain {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #f0fdfa; border-right: 4px solid var(--primary); font-size: 0.93rem;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .primary-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer;
+    }
+    .secondary-btn {
+      background: #e2e8f0; color: var(--text); border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    }
+    input, select {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem;
+    }
+    .timer { font-weight: 700; color: var(--warn); }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-  <!-- الشريط العلوي الداكن -->
-  <header class="top-header">
-    <div class="container">
-      <h1>منصة التحصيلي التفاعلية</h1>
-      <p class="subtitle">اختبر نفسك • محاكي التحصيلي الشامل • إنشاء اختبار للطلاب عبر واتساب</p>
-    </div>
+  <header>
+    <h1>منصة التحصيلي التفاعلية</h1>
+    <p>اختبر نفسك • محاكي التحصيلي الشامل • إنشاء اختبار للطلاب عبر واتساب</p>
   </header>
 
-  <main class="container main-content">
-    <!-- شريط الأزرار الثلاثة الرئيسية -->
-    <section class="action-bar" aria-label="أوضاع المنصة الرئيسية">
-      <button type="button" class="action-btn btn-whatsapp" id="openTeacherBtn">
-        <span class="btn-title">إنشاء اختبار وإرساله واتساب</span>
-        <span class="btn-desc">صمّم اختباراً للطلاب وشارك الرابط فوراً</span>
+  <div class="container">
+    <div class="top-actions">
+      <button class="action-btn btn-sim" onclick="openSimPanel()">
+        🎯 محاكي الاختبار التحصيلي الشامل
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">أسئلة مرتبة من المواد الأربع + تحكم بالوقت</div>
       </button>
-
-      <button type="button" class="action-btn btn-self" id="openSelfBtn">
-        <span class="btn-title">اختبر نفسك</span>
-        <span class="btn-desc">تحديد المادة أو الدرس والوقت + مراجعة الأخطاء</span>
+      <button class="action-btn btn-self" onclick="openSelfPanel()">
+        📝 اختبر نفسك
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">تحديد المادة والوقت + مراجعة الأخطاء</div>
       </button>
-
-      <button type="button" class="action-btn btn-sim" id="openSimBtn">
-        <span class="btn-title">محاكي الاختبار التحصيلي الشامل</span>
-        <span class="btn-desc">أسئلة مرتبة من المواد الأربع + تحكم بالوقت</span>
+      <button class="action-btn btn-teacher" onclick="openTeacherPanel()">
+        📲 إنشاء اختبار وإرساله واتساب
+        <div style="font-size:0.8rem;font-weight:400;opacity:0.9;">صمّم اختباراً للطلاب وشارك الرابط فوراً</div>
       </button>
-    </section>
+    </div>
 
-    <!-- قسم المواد الدراسية -->
-    <section class="subjects-section" aria-label="المواد الدراسية">
-      <h2 class="section-title">المواد الدراسية</h2>
-      <div class="subjects-grid" id="subjectsGrid">
-        <button type="button" class="subject-card" data-subject="biology">
-          <div class="subject-head">
-            <span class="subject-name">الأحياء</span>
-            <span class="subject-icon">🧬</span>
-          </div>
-          <p class="subject-desc">أسئلة المقررات والدروس والسنوات الهجرية</p>
-          <span class="subject-meta" id="meta-biology">مقررات ودروس الأحياء</span>
-        </button>
-
-        <button type="button" class="subject-card" data-subject="chemistry">
-          <div class="subject-head">
-            <span class="subject-name">الكيمياء</span>
-            <span class="subject-icon">🧪</span>
-          </div>
-          <p class="subject-desc">أسئلة المقررات والدروس وتدريبات الكيمياء</p>
-          <span class="subject-meta" id="meta-chemistry">مقررات ودروس الكيمياء</span>
-        </button>
-
-        <button type="button" class="subject-card" data-subject="physics">
-          <div class="subject-head">
-            <span class="subject-name">الفيزياء</span>
-            <span class="subject-icon">⚡</span>
-          </div>
-          <p class="subject-desc">أسئلة المقررات والدروس وتدريبات الفيزياء</p>
-          <span class="subject-meta" id="meta-physics">مقررات ودروس الفيزياء</span>
-        </button>
-
-        <button type="button" class="subject-card" data-subject="math">
-          <div class="subject-head">
-            <span class="subject-name">الرياضيات</span>
-            <span class="subject-icon">📐</span>
-          </div>
-          <p class="subject-desc">أسئلة المقررات والدروس وتدريبات الرياضيات</p>
-          <span class="subject-meta" id="meta-math">مقررات ودروس الرياضيات</span>
-        </button>
+    <div class="section-title">المواد الدراسية</div>
+    <div class="subjects-grid">
+      <div class="subj-card" onclick="startQuiz('biology')">
+        <h3>🧬 الأحياء</h3>
+        <span>أسئلة المقررات والسنوات الهجرية</span>
       </div>
-
-      <!-- مستعرض المقررات والدروس للمادة المختارة -->
-      <div class="panel-card hidden" id="curriculumExplorer">
-        <div class="panel-header-row">
-          <h3 id="explorerTitle">المقررات والدروس</h3>
-          <button type="button" class="btn-secondary btn-sm" id="closeExplorerBtn">إغلاق</button>
-        </div>
-        <div id="coursesList" class="courses-list"></div>
+      <div class="subj-card" onclick="startQuiz('chemistry')">
+        <h3>⚗️ الكيمياء</h3>
+        <span>أسئلة وتدريبات الكيمياء</span>
       </div>
-    </section>
-
-    <!-- بطاقة إعداد "اختبر نفسك" (شامل / مادة / دمج مواد / مقرر / درس + تحكم الوقت) -->
-    <section class="panel-card" id="selfSetupPanel">
-      <h2 class="panel-title">إعداد اختبار "اختبر نفسك"</h2>
-      <p class="panel-desc">اختر اختباراً شاملاً أو مادة أو دمج مواد أو مقرراً أو درساً محدداً مع ضبط الوقت.</p>
-
-      <div class="controls-row">
-        <div class="control-group">
-          <label for="selfScopeSelect">نطاق الاختبار</label>
-          <select id="selfScopeSelect">
-            <option value="comprehensive">اختبار تحصيلي شامل (كل المواد)</option>
-            <option value="single_subject">مادة واحدة</option>
-            <option value="multi_subject">دمج أكثر من مادة (مثلاً الأحياء والفيزياء)</option>
-            <option value="course">مقرر محدد</option>
-            <option value="lesson">درس محدد أو عدة دروس</option>
-          </select>
-        </div>
-
-        <div class="control-group" id="selfSubjectGroup">
-          <label for="selfSubjectSelect">المادة</label>
-          <select id="selfSubjectSelect">
-            <option value="biology">الأحياء</option>
-            <option value="chemistry">الكيمياء</option>
-            <option value="physics">الفيزياء</option>
-            <option value="math">الرياضيات</option>
-          </select>
-        </div>
-
-        <div class="control-group hidden" id="selfMultiSubjectGroup">
-          <label>اختر المواد المدمجة</label>
-          <div class="checkbox-inline-group">
-            <label><input type="checkbox" value="biology" checked /> الأحياء</label>
-            <label><input type="checkbox" value="chemistry" /> الكيمياء</label>
-            <label><input type="checkbox" value="physics" checked /> الفيزياء</label>
-            <label><input type="checkbox" value="math" /> الرياضيات</label>
-          </div>
-        </div>
-
-        <div class="control-group hidden" id="selfCourseGroup">
-          <label for="selfCourseSelect">المقرر</label>
-          <select id="selfCourseSelect"></select>
-        </div>
-
-        <div class="control-group hidden" id="selfLessonGroup">
-          <label for="selfLessonSelect">الدرس</label>
-          <select id="selfLessonSelect"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="selfQuestionCount">عدد الأسئلة</label>
-          <input type="number" id="selfQuestionCount" min="1" max="200" value="15" />
-        </div>
-
-        <div class="control-group">
-          <label for="selfDurationMinutes">المدة (دقائق)</label>
-          <input type="number" id="selfDurationMinutes" min="0" max="300" value="15" />
-          <small class="hint-text">ضع 0 لوقت مفتوح بدون مؤقت</small>
-        </div>
+      <div class="subj-card" onclick="startQuiz('physics')">
+        <h3>⚡ الفيزياء</h3>
+        <span>أسئلة وتدريبات الفيزياء</span>
       </div>
-
-      <div class="controls-actions">
-        <button type="button" class="btn-primary" id="startSelfQuizBtn">ابدأ الاختبار</button>
-        <button type="button" class="btn-outline" id="practiceMistakesBtn">
-          تدرب على أخطائي (<span id="mistakesCountBadge">0</span>)
-        </button>
+      <div class="subj-card" onclick="startQuiz('math')">
+        <h3>📐 الرياضيات</h3>
+        <span>أسئلة وتدريبات الرياضيات</span>
       </div>
-    </section>
+    </div>
 
-    <!-- بطاقة إعداد "محاكي الاختبار التحصيلي الشامل" -->
-    <section class="panel-card" id="simSetupPanel">
-      <h2 class="panel-title">إعداد محاكي الاختبار التحصيلي الشامل</h2>
-      <p class="panel-desc">أسئلة مرتبة من المواد الأربع (الأحياء، الكيمياء، الفيزياء، الرياضيات) مع تحديد مدة المؤقت.</p>
-
-      <div class="controls-row">
-        <div class="control-group">
-          <label for="simQuestionCount">عدد الأسئلة</label>
-          <input type="number" id="simQuestionCount" min="4" max="200" value="20" />
-        </div>
-
-        <div class="control-group">
-          <label for="simDurationMinutes">المدة (دقائق)</label>
-          <input type="number" id="simDurationMinutes" min="0" max="300" value="15" />
-          <small class="hint-text">ضع 0 لوقت مفتوح بدون مؤقت</small>
-        </div>
-
-        <div class="controls-actions inline-end">
-          <button type="button" class="btn-primary" id="startSimBtn">ابدأ المحاكي الشامل</button>
-          <button type="button" class="btn-secondary" id="cancelSimBtn">إلغاء</button>
-        </div>
+    <div id="simPanel" class="panel hidden">
+      <h2 style="margin-top:0;">إعداد محاكي الاختبار التحصيلي الشامل</h2>
+      <p style="margin:0 0 10px;color:#64748b;font-size:0.93rem;">
+        أسئلة مرتبة من المواد الأربع (الأحياء، الكيمياء، الفيزياء، الرياضيات) مع تحديد مدة المؤقت.
+      </p>
+      <div class="controls">
+        <label>المدة (دقائق): <input id="simMinutes" type="number" value="15" min="1" max="180" style="width:85px;" /></label>
+        <button class="primary-btn" onclick="startCustomSim()">ابدأ المحاكي الشامل</button>
+        <button class="secondary-btn" onclick="resetHome()">إلغاء</button>
       </div>
-    </section>
+    </div>
 
-    <!-- بوابة المعلم: إنشاء اختبار وإرساله عبر واتساب -->
-    <section class="panel-card" id="teacherPanel">
-      <h2 class="panel-title">بوابة المعلم: إنشاء اختبار وإرساله عبر واتساب</h2>
-      <p class="panel-desc">حدّد نوع الاختبار (شامل أو مادة أو مقرر أو درس) والمدة بالدقائق وولّد رابطاً جاهزاً للمشاركة.</p>
-
-      <div class="controls-row">
-        <div class="control-group">
-          <label for="teacherExamTitle">عنوان الاختبار</label>
-          <input type="text" id="teacherExamTitle" value="اختبار تحصيلي تجريبي" />
-        </div>
-
-        <div class="control-group">
-          <label for="teacherTimeMode">نظام الوقت</label>
-          <select id="teacherTimeMode">
-            <option value="timed">اختبار لمدة محددة</option>
-            <option value="untimed">وقت مفتوح (بدون مؤقت)</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label for="teacherExamType">نوع الاختبار</label>
-          <select id="teacherExamType">
-            <option value="comprehensive">تحصيلي شامل (مواد متعددة)</option>
-            <option value="subject">مادة محددة</option>
-            <option value="course">مقرر محدد</option>
-            <option value="lesson">درس محدد</option>
-          </select>
-        </div>
-
-        <div class="control-group hidden" id="teacherSubjectGroup">
-          <label for="teacherSubjectSelect">المادة</label>
-          <select id="teacherSubjectSelect">
-            <option value="biology">الأحياء</option>
-            <option value="chemistry">الكيمياء</option>
-            <option value="physics">الفيزياء</option>
-            <option value="math">الرياضيات</option>
-          </select>
-        </div>
-
-        <div class="control-group hidden" id="teacherCourseGroup">
-          <label for="teacherCourseSelect">المقرر</label>
-          <select id="teacherCourseSelect"></select>
-        </div>
-
-        <div class="control-group hidden" id="teacherLessonGroup">
-          <label for="teacherLessonSelect">الدرس</label>
-          <select id="teacherLessonSelect"></select>
-        </div>
-
-        <div class="control-group" id="teacherDurationGroup">
-          <label for="teacherDurationMinutes">الوقت (دقائق)</label>
-          <input type="number" id="teacherDurationMinutes" min="1" max="300" value="10" />
-        </div>
-
-        <div class="control-group">
-          <label for="teacherQuestionCount">عدد الأسئلة</label>
-          <input type="number" id="teacherQuestionCount" min="1" max="200" value="15" />
-        </div>
+    <div id="selfPanel" class="panel hidden">
+      <h2 style="margin-top:0;">إعداد اختبار "اختبر نفسك"</h2>
+      <div class="controls">
+        <select id="selfSubject">
+          <option value="all">جميع المواد المتاحة</option>
+          <option value="biology">الأحياء</option>
+          <option value="chemistry">الكيمياء</option>
+          <option value="physics">الفيزياء</option>
+          <option value="math">الرياضيات</option>
+        </select>
+        <label>المدة (دقائق): <input id="selfMinutes" type="number" value="5" min="1" max="120" style="width:75px;" /></label>
+        <button class="primary-btn" onclick="startCustomSelf()">ابدأ الاختبار</button>
+        <button class="secondary-btn" onclick="startMistakesQuiz()">🔁 تدرب على أخطائي (<span id="mistakesCount">0</span>)</button>
       </div>
+    </div>
 
-      <div class="controls-actions">
-        <button type="button" class="btn-primary" id="generateWhatsappBtn">توليد رابط وإرسال واتساب</button>
+    <div id="teacherPanel" class="panel hidden">
+      <h2 style="margin-top:0;">بوابة المعلم: إنشاء اختبار وإرساله عبر واتساب</h2>
+      <div class="controls">
+        <input id="examTitle" type="text" placeholder="عنوان الاختبار" value="اختبار تحصيلي تجريبي" />
+        <select id="teacherExamType" onchange="handleTeacherTypeChange()">
+          <option value="timed">اختبار لمدة محددة</option>
+          <option value="comprehensive">اختبار تحصيلي شامل</option>
+        </select>
+        <select id="teacherSubject">
+          <option value="sim">تحصيلي شامل (مواد متعددة)</option>
+          <option value="biology">الأحياء</option>
+          <option value="chemistry">الكيمياء</option>
+          <option value="physics">الفيزياء</option>
+          <option value="math">الرياضيات</option>
+        </select>
+        <label>الوقت (دقائق): <input id="teacherMinutes" type="number" value="10" min="1" max="180" style="width:75px;" /></label>
+        <button class="primary-btn" onclick="generateWhatsAppLink()">توليد رابط وإرسال واتساب</button>
       </div>
+      <div id="teacherLinkBox" class="explain hidden" style="margin-top:14px;"></div>
+    </div>
 
-      <div class="share-box hidden" id="whatsappShareBox">
-        <label for="generatedShareUrl">رابط الاختبار الجاهز:</label>
-        <div class="share-input-row">
-          <input type="text" id="generatedShareUrl" readonly />
-          <button type="button" class="btn-secondary btn-sm" id="copyShareUrlBtn">نسخ الرابط</button>
-          <a id="directWhatsappAnchor" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">فتح واتساب</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- شاشة تشغيل الاختبار (ثابتة لجميع الأوضاع) -->
-    <section class="panel-card quiz-runner hidden" id="quizRunnerPanel">
-      <div class="quiz-topbar">
+    <div id="quizPanel" class="panel hidden">
+      <h2 id="activeExamTitle" style="margin:0 0 10px;color:#0f172a;"></h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div>
-          <span class="quiz-badge" id="quizModeBadge">اختبار</span>
-          <h2 id="quizRunnerTitle">عنوان الاختبار</h2>
+          <span id="qBadge" class="badge"></span>
+          <span id="qYear" class="badge" style="background:#fef3c7;color:#92400e;"></span>
         </div>
-        <div class="quiz-stats">
-          <span class="stat-pill" id="quizProgressText">سؤال 1 من 1</span>
-          <span class="timer-pill" id="quizTimerText">⏱️ 15:00</span>
-          <button type="button" class="btn-secondary btn-sm" id="exitQuizBtn">إنهاء / خروج</button>
-        </div>
+        <div class="timer">الوقت المتبقي: <span id="timerText">00:00</span></div>
       </div>
 
-      <div class="question-box" id="questionBox">
-        <div class="question-tags" id="questionTags"></div>
-        <h3 class="question-text" id="questionText"></h3>
-        <div class="options-list" id="optionsList"></div>
+      <div class="q-box">
+        <h3 id="qText" style="margin:12px 0;"></h3>
+        <div id="qOptions"></div>
+        <div id="qExplain" class="explain hidden"></div>
       </div>
 
-      <div class="quiz-footer">
-        <button type="button" class="btn-secondary" id="prevQuestionBtn">السابق</button>
-        <button type="button" class="btn-primary" id="nextQuestionBtn">التالي</button>
-        <button type="button" class="btn-success hidden" id="submitQuizBtn">اعتماد النتيجة</button>
+      <div class="controls">
+        <button class="primary-btn" onclick="nextQuestion()">السؤال التالي</button>
+        <button class="secondary-btn" onclick="finishQuiz()">إنهاء وعرض النتيجة</button>
       </div>
-    </section>
+    </div>
 
-    <!-- شاشة النتيجة ومراجعة الأخطاء -->
-    <section class="panel-card result-panel hidden" id="resultPanel">
-      <h2>نتيجة الاختبار</h2>
-      <div class="score-summary" id="scoreSummary"></div>
-      <div id="reviewMistakesList" class="review-list"></div>
-      <div class="controls-actions">
-        <button type="button" class="btn-primary" id="backToHomeBtn">العودة للقائمة الرئيسية</button>
-        <button type="button" class="btn-outline" id="retryMistakesFromResultBtn">تدرب على أخطاء هذا الاختبار</button>
+    <div id="resultPanel" class="panel hidden">
+      <h2 style="margin-top:0;">نتيجة الاختبار</h2>
+      <p id="scoreSummary" style="font-size:1.1rem;font-weight:700;"></p>
+      <div id="subjectBreakdown"></div>
+      <div class="controls">
+        <button class="primary-btn" onclick="startMistakesQuiz()">🔁 إعادة الاختبار في الأخطاء</button>
+        <button class="secondary-btn" onclick="resetHome()">العودة للرئيسية</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <!-- ملفات البيانات المقسمة حسب المادة ← المقرر ← الدرس -->
-  <script src="data/biology.js"></script>
-  <script src="data/chemistry.js"></script>
-  <script src="data/physics.js"></script>
-  <script src="data/math.js"></script>
-  <!-- المحرك الرئيسي -->
-  <script src="app.js"></script>
+  <script>
+    const QUESTIONS = [
+      // الأحياء
+      { id: 1, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1445 هـ", text: "أي التراكيب التالية توجد في الخلايا النباتية ولا توجد في الخلايا الحيوانية؟", options: ["الميتوكندريا", "الجدار الخلوي", "الرايبوسومات", "الغشاء البلازمي"], answer: 1, explain: "الجدار الخلوي يحيط بالخلية النباتية ويوفر لها دعامة وشكلًا محددًا." },
+      { id: 2, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1446 هـ", text: "أي مجموعة من اللافقاريات تتميز بوجود جهاز وعائي مائي وأقدام أنبوبية؟", options: ["المفصليات", "الرخويات", "شوكيات الجلد", "الديدان الحلقية"], answer: 2, explain: "شوكيات الجلد تمتلك جهازًا وعائيًا مائيًا وأقدامًا أنبوبية تساعد في الحركة والتغذية." },
+      { id: 3, subject: "biology", subjectAr: "الأحياء", difficulty: "متوسط", year: "1445 هـ", text: "أي جزء من الزهرة ينتج حبوب اللقاح؟", options: ["الميسم", "المتوك", "المبيض", "القلم"], answer: 1, explain: "المتوك هو الجزء المسؤول عن إنتاج حبوب اللقاح في السداة." },
+
+      // الكيمياء
+      { id: 4, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1445 هـ", text: "ما نوع الرابطة الكيميائية التي تنشأ نتيجة انتقال الإلكترونات بين الذرات؟", options: ["تساهمية قطبية", "أيونية", "تساهمية نقية", "هيدروجينية"], answer: 1, explain: "الرابطة الأيونية تنشأ بفقد ذرة واكتساب أخرى للإلكترونات وتكوين أيونات متخالفة الشحنة." },
+      { id: 5, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1446 هـ", text: "ما قيمة الرقم الهيدروجيني (pH) لمحلول متعادل عند درجة 25°C؟", options: ["2", "7", "10", "14"], answer: 1, explain: "المحلول المتعادل عند 25°C تكون قيمة pH له مساوية لـ 7." },
+      { id: 6, subject: "chemistry", subjectAr: "الكيمياء", difficulty: "متوسط", year: "1445 هـ", text: "ما الصيغة العامة للألكانات المشبعة؟", options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"], answer: 1, explain: "الألكانات هيدروكربونات مشبعة وصيغتها العامة CnH2n+2." },
+
+      // الفيزياء
+      { id: 7, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1446 هـ", text: "إذا تحرك جسم بسرعة ثابتة في خط مستقيم، فإن محصلة القوى المؤثرة عليه تساوي:", options: ["صفرًا", "كتلة الجسم × السرعة", "قوة الجاذبية", "قوة الاحتكاك فقط"], answer: 0, explain: "بحسب قانون نيوتن الأول، يبقى الجسم على حالته الحركية ما لم تؤثر فيه محصلة قوى غير صفرية." },
+      { id: 8, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1445 هـ", text: "وحدة قياس القوة في النظام الدولي للوحدات (SI) هي:", options: ["الجول", "الواط", "النيوتن", "الباسكال"], answer: 2, explain: "وحدة قياس القوة في النظام الدولي هي النيوتن (N)." },
+      { id: 9, subject: "physics", subjectAr: "الفيزياء", difficulty: "متوسط", year: "1446 هـ", text: "أي الموجات التالية لا تحتاج إلى وسط مادي للانتقال؟", options: ["موجات الصوت", "موجات الماء", "الموجات الكهرومغناطيسية", "الموجات الزلزالية الطولية"], answer: 2, explain: "الموجات الكهرومغناطيسية تنتقل في الفراغ ولا تحتاج إلى وسط مادي." },
+
+      // الرياضيات
+      { id: 10, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1446 هـ", text: "إذا كانت د(س) = 2س + 3، فما قيمة د(4)؟", options: ["8", "10", "11", "14"], answer: 2, explain: "بالتعويض المباشر: د(4) = 2(4) + 3 = 8 + 3 = 11." },
+      { id: 11, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1445 هـ", text: "ما مشتقة الدالة ف(س) = س³ بالنسبة إلى س؟", options: ["س²", "2س²", "3س²", "3س"], answer: 2, explain: "مشتقة سⁿ هي ن · سⁿ⁻¹، إذن مشتقة س³ تساوي 3س²." },
+      { id: 12, subject: "math", subjectAr: "الرياضيات", difficulty: "متوسط", year: "1446 هـ", text: "ما ميل المستقيم الموازي للمستقيم الذي معادلته ص = 5س - 2؟", options: ["-2", "2", "5", "-5"], answer: 2, explain: "في معادلة الميل والمقطع (ص = م س + ب)، الميل هو معامل س ويساوي 5." }
+    ];
+window.questionsBank = QUESTIONS;
+
+
+    let activeList = [], currentIdx = 0, answered = false, resultsLog = [];
+    let mistakes = JSON.parse(localStorage.getItem("tahseeli_mistakes") || "[]");
+    let timerInterval = null, remainingSec = 0;
+
+    function updateMistakesBadge() {
+      document.getElementById("mistakesCount").textContent = mistakes.length;
+    }
+    updateMistakesBadge();
+
+    function hideAllPanels() {
+      ["simPanel", "selfPanel", "teacherPanel", "quizPanel", "resultPanel"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function openSimPanel() {
+      hideAllPanels();
+      document.getElementById("simPanel").classList.remove("hidden");
+    }
+
+    function startCustomSim() {
+      const mins = Math.max(1, parseInt(document.getElementById("simMinutes").value || "15", 10) || 15);
+      beginSession(buildOrderedComprehensivePool(), mins * 60, "محاكي الاختبار التحصيلي الشامل", false);
+    }
+
+    function openSelfPanel() {
+      hideAllPanels();
+      updateMistakesBadge();
+      document.getElementById("selfPanel").classList.remove("hidden");
+    }
+
+    function openTeacherPanel() {
+      hideAllPanels();
+      document.getElementById("teacherPanel").classList.remove("hidden");
+    }
+
+    function handleTeacherTypeChange() {
+      const type = document.getElementById("teacherExamType").value;
+      const subjSelect = document.getElementById("teacherSubject");
+      const minsInput = document.getElementById("teacherMinutes");
+      const titleInput = document.getElementById("examTitle");
+
+      if (type === "comprehensive") {
+        subjSelect.value = "sim";
+        minsInput.value = 30;
+        if (!titleInput.value || titleInput.value === "اختبار تحصيلي تجريبي") {
+          titleInput.value = "اختبار تحصيلي شامل";
+        }
+      } else {
+        minsInput.value = 10;
+      }
+    }
+
+    function buildOrderedComprehensivePool() {
+      const order = ["biology", "chemistry", "physics", "math"];
+      const grouped = {};
+      order.forEach(s => { grouped[s] = QUESTIONS.filter(q => q.subject === s); });
+      const maxLen = Math.max(...order.map(s => grouped[s].length));
+      const orderedPool = [];
+      for (let i = 0; i < maxLen; i++) {
+        order.forEach(s => {
+          if (grouped[s][i]) orderedPool.push(grouped[s][i]);
+        });
+      }
+      return orderedPool;
+    }
+
+    function startCustomSelf() {
+      const subj = document.getElementById("selfSubject").value;
+      const mins = parseInt(document.getElementById("selfMinutes").value || "5", 10);
+      const pool = subj === "all" ? buildOrderedComprehensivePool() : QUESTIONS.filter(q => q.subject === subj);
+      beginSession(pool, mins * 60, "اختبار اختبر نفسك", false);
+    }
+
+    function startQuiz(mode) {
+      const pool = QUESTIONS.filter(q => q.subject === mode);
+      beginSession(pool, 6 * 60, "اختبار تدريبي", false);
+    }
+
+    function startMistakesQuiz() {
+      if (!mistakes.length) {
+        alert("لا توجد أخطاء محفوظة حاليًا للتدرب عليها.");
+        return;
+      }
+      const pool = QUESTIONS.filter(q => mistakes.includes(q.id));
+      beginSession(pool, 5 * 60, "التدرب على الأخطاء السابقة", false);
+    }
+
+    function beginSession(pool, seconds, customTitle = "", shuffle = false) {
+      if (!pool.length) {
+        alert("لا توجد أسئلة مضافة في هذا القسم بعد.");
+        return;
+      }
+      hideAllPanels();
+      document.getElementById("activeExamTitle").textContent = customTitle;
+      activeList = shuffle ? [...pool].sort(() => Math.random() - 0.5) : [...pool];
+      currentIdx = 0;
+      resultsLog = [];
+      remainingSec = seconds;
+      document.getElementById("quizPanel").classList.remove("hidden");
+      startTimer();
+      renderQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        remainingSec--;
+        updateTimerText();
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(Math.max(0, remainingSec) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, remainingSec) % 60).padStart(2, "0");
+      document.getElementById("timerText").textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = activeList[currentIdx];
+      document.getElementById("qBadge").textContent = `${q.subjectAr} • سؤال ${currentIdx + 1} من ${activeList.length}`;
+      document.getElementById("qYear").textContent = q.year;
+      document.getElementById("qText").textContent = q.text;
+      document.getElementById("qExplain").classList.add("hidden");
+
+      const optsDiv = document.getElementById("qOptions");
+      optsDiv.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(idx, btn);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx, btnEl) {
+      if (answered) return;
+      answered = true;
+      const q = activeList[currentIdx];
+      const allBtns = document.querySelectorAll("#qOptions .opt-btn");
+      const isCorrect = idx === q.answer;
+
+      allBtns[q.answer].classList.add("correct");
+      if (!isCorrect) {
+        btnEl.classList.add("wrong");
+        if (!mistakes.includes(q.id)) {
+          mistakes.push(q.id);
+          localStorage.setItem("tahseeli_mistakes", JSON.stringify(mistakes));
+          updateMistakesBadge();
+        }
+      } else {
+        mistakes = mistakes.filter(id => id !== q.id);
+        localStorage.setItem("tahseeli_mistakes", JSON.stringify(mistakes));
+        updateMistakesBadge();
+      }
+
+      resultsLog.push({ subjectAr: q.subjectAr, correct: isCorrect });
+      const exp = document.getElementById("qExplain");
+      exp.textContent = "التوضيح: " + q.explain;
+      exp.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIdx + 1 < activeList.length) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      hideAllPanels();
+      const total = resultsLog.length;
+      const right = resultsLog.filter(r => r.correct).length;
+      const pct = total ? Math.round((right / total) * 100) : 0;
+
+      document.getElementById("scoreSummary").textContent = `درجتك: ${right} من ${total} (${pct}%)`;
+
+      const map = {};
+      resultsLog.forEach(r => {
+        if (!map[r.subjectAr]) map[r.subjectAr] = { right: 0, total: 0 };
+        map[r.subjectAr].total++;
+        if (r.correct) map[r.subjectAr].right++;
+      });
+
+      let html = "<div style='margin-top:10px;'><strong>تحليل الأداء حسب المادة:</strong><ul>";
+      Object.keys(map).forEach(subj => {
+        const sPct = Math.round((map[subj].right / map[subj].total) * 100);
+        html += `<li>${subj}: ${map[subj].right}/${map[subj].total} (${sPct}%)</li>`;
+      });
+      html += "</ul></div>";
+      document.getElementById("subjectBreakdown").innerHTML = html;
+      document.getElementById("resultPanel").classList.remove("hidden");
+    }
+
+    function generateWhatsAppLink() {
+      const examType = document.getElementById("teacherExamType").value;
+      const typeLabel = examType === "comprehensive" ? "اختبار تحصيلي شامل" : "اختبار لمدة محددة";
+      const rawTitle = document.getElementById("examTitle").value.trim() || typeLabel;
+      const title = encodeURIComponent(rawTitle);
+      const subj = document.getElementById("teacherSubject").value;
+      const mins = Math.max(1, parseInt(document.getElementById("teacherMinutes").value || (examType === "comprehensive" ? "30" : "10"), 10));
+      const baseUrl = window.location.href.split("?")[0].replace(/^Https:/i, "https:");
+      const examUrl = `${baseUrl}?mode=${subj}&mins=${mins}&type=${examType}&title=${title}`;
+      const msg = encodeURIComponent(`${typeLabel}: (${rawTitle}) • المدة: ${mins} دقيقة\nابدأ الحل من هنا:\n${examUrl}`);
+      const waUrl = `https://wa.me/?text=${msg}`;
+
+      const box = document.getElementById("teacherLinkBox");
+      box.innerHTML = `<div><strong>النوع:</strong> ${typeLabel} • <strong>المدة:</strong> ${mins} دقيقة<br><strong>رابط الاختبار الجاهز:</strong><br><span style="word-break:break-all;">${examUrl}</span></div>
+        <div style="margin-top:10px;"><a href="${waUrl}" target="_blank" class="primary-btn" style="display:inline-block;text-decoration:none;">إرسال عبر واتساب الآن</a></div>`;
+      box.classList.remove("hidden");
+    }
+
+    function resetHome() {
+      clearInterval(timerInterval);
+      hideAllPanels();
+    }
+
+    (function checkExamUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get("mode");
+      const mins = Math.max(1, parseInt(params.get("mins") || "10", 10) || 10);
+      const rawTitle = params.get("title");
+      const decodedTitle = rawTitle ? decodeURIComponent(rawTitle).trim() : "اختبار مرسل عبر الرابط";
+      if (mode) {
+        const pool = mode === "sim" ? buildOrderedComprehensivePool() : QUESTIONS.filter(q => q.subject === mode);
+        beginSession(pool, mins * 60, decodedTitle, false);
+      }
+
+
+    })();
+  
+  </script>
+  <script src="q21.js"></script>
+  <script src="q22.js"></script>
+  <script src="q3.js"></script>
+  <script src="qeco.js"></script>
+  <script src="chem1.js"></script>
+  <script>
+(function() {
+  const bank = window.questionsBank || (typeof questionsBank !== "undefined" ? questionsBank : []);
+  bank.forEach((q, idx) => {
+    if (!q) return;
+    if (!q.id) q.id = "ext_" + (idx + 1);
+    if (!q.text && q.question) q.text = q.question;
+    if (!q.question && q.text) q.question = q.text;
+    if (Array.isArray(q.options) && typeof q.answer !== "number" && typeof q.correctIndex === "number") {
+      q.answer = q.correctIndex;
+    }
+    if (!q.explain && q.explanation) q.explain = q.explanation;
+    if (!q.subjectAr && q.subject) q.subjectAr = q.subject;
+  });
+  if (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) {
+    bank.forEach(q => {
+      if (!QUESTIONS.includes(q)) QUESTIONS.push(q);
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
