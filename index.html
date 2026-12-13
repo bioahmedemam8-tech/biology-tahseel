@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة أ. أحمد إمام | تحصيلي الأحياء وتدريبات الثانوي</title>
+    <title>منصة أ. أحمد إمام | تحصيلي الأحياء والكيمياء والفيزياء والرياضيات وتدريبات الثانوي</title>
     <meta name="description" content="منصة تفاعلية لاختبارات تحصيلي الأحياء وتمارين الدروس لمناهج أحياء 1 وأحياء 2-1 وأحياء 2-2 وأحياء 3 وعلم البيئة.">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
@@ -321,20 +321,20 @@
 <body>
 
 <header>
-    <h1>منصة أ. أحمد إمام للأحياء</h1>
-    <p>بنك الأسئلة التدريبية وتجميعات الاختبار التحصيلي للمرحلة الثانوية</p>
+    <h1>منصة أ. أحمد إمام للتحصيلي</h1>
+    <p>بنك الأسئلة التدريبية وتجميعات الاختبار التحصيلي للأحياء والكيمياء والفيزياء والرياضيات للمرحلة الثانوية</p>
 </header>
 
 <div class="container">
     <div class="controls-card">
-        <div class="filters">
-            <button class="filter-btn active" onclick="filterQuestions('all', this)">الكل</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 1', this)">أحياء 1</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 2-1', this)">أحياء 2-1</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 2-2', this)">أحياء 2-2</button>
-            <button class="filter-btn" onclick="filterQuestions('أحياء 3', this)">أحياء 3</button>
-            <button class="filter-btn" onclick="filterQuestions('علم البيئة', this)">علم البيئة</button>
+        <div class="filters" id="material-filters">
+            <button class="filter-btn active" onclick="filterByMaterial('all', this)">كل المواد</button>
+            <button class="filter-btn" onclick="filterByMaterial('أحياء', this)">الأحياء</button>
+            <button class="filter-btn" onclick="filterByMaterial('كيمياء', this)">الكيمياء</button>
+            <button class="filter-btn" onclick="filterByMaterial('فيزياء', this)">الفيزياء</button>
+            <button class="filter-btn" onclick="filterByMaterial('رياضيات', this)">الرياضيات</button>
         </div>
+        <div class="filters" id="course-filters"></div>
         <div class="lesson-filters" id="lesson-filters"></div>
         <div class="stats-bar">
             <span>النتيجة: <strong id="score">0</strong> / <strong id="answered">0</strong></span>
@@ -2627,14 +2627,42 @@
 
     ];
 
+    let currentMaterial = 'all';
     let currentSubject = 'all';
     let currentLesson = 'all';
     let score = 0;
     let answered = 0;
     const letters = ['أ', 'ب', 'ج', 'د'];
 
-    function shuffleArray(array) {
-        const arr = array.map((item, idx) => ({ text: item, isCorrect: idx === 0 }));
+    function materialOf(q) {
+        if (q.material) return q.material;
+        if (q.subject && q.subject.startsWith('كيمياء')) return 'كيمياء';
+        if (q.subject && q.subject.startsWith('فيزياء')) return 'فيزياء';
+        if (q.subject && q.subject.startsWith('رياضيات')) return 'رياضيات';
+        return 'أحياء';
+    }
+
+    function renderCourseButtons() {
+        const container = document.getElementById('course-filters');
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 1-2', 'أحياء 2-2', 'أحياء 3', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        let courses = [...new Set(questionsBank
+            .filter(q => currentMaterial === 'all' || materialOf(q) === currentMaterial)
+            .map(q => q.subject).filter(Boolean))];
+        courses.sort((a, b) => {
+            const ia = preferredOrder.indexOf(a), ib = preferredOrder.indexOf(b);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        });
+        let html = `<button class="filter-btn ${currentSubject === 'all' ? 'active' : ''}" onclick="filterQuestions('all', this)">الكل</button>`;
+        courses.forEach(course => {
+            const isActive = currentSubject === course ? 'active' : '';
+            html += `<button class="filter-btn ${isActive}" onclick="filterQuestions('${course}', this)">${course}</button>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function shuffleArray(array, correctIndex) {
+        const correct = (typeof correctIndex === 'number') ? correctIndex : 0;
+        const arr = array.map((item, idx) => ({ text: item, isCorrect: idx === correct }));
         for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -2677,9 +2705,9 @@
         answered = 0;
         updateStats();
 
-        let filtered = currentSubject === 'all'
-            ? questionsBank
-            : questionsBank.filter(q => q.subject === currentSubject);
+        let filtered = questionsBank.filter(q =>
+            (currentMaterial === 'all' || materialOf(q) === currentMaterial) &&
+            (currentSubject === 'all' || q.subject === currentSubject));
 
         if (currentSubject !== 'all' && currentLesson !== 'all') {
             filtered = filtered.filter(q => q.lesson === currentLesson);
@@ -2696,7 +2724,7 @@
             const card = document.createElement('div');
             card.className = 'question-card';
 
-            const shuffledOptions = shuffleArray(q.options);
+            const shuffledOptions = shuffleArray(q.options, q.correctIndex);
 
             let optionsHTML = '';
             shuffledOptions.forEach((opt, optIdx) => {
@@ -2714,7 +2742,7 @@
                 <div class="q-meta">
                     <span class="badge badge-subject">${q.subject}</span>
                     ${lessonBadge}
-                    <span class="badge badge-year">تجميعات ${q.year}</span>
+                    <span class="badge badge-year">${(!q.year || q.year === 'تدريبي') ? 'تدريبي' : 'تجميعات ' + q.year}</span>
                 </div>
                 <div class="q-text">${qIndex + 1}. ${q.question}</div>
                 <div class="options-grid" id="options-${qIndex}">
@@ -2756,10 +2784,21 @@
         document.getElementById('answered').textContent = answered;
     }
 
+    function filterByMaterial(material, btnElement) {
+        currentMaterial = material;
+        currentSubject = 'all';
+        currentLesson = 'all';
+        document.querySelectorAll('#material-filters .filter-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+        renderCourseButtons();
+        renderLessonButtons();
+        renderQuestions();
+    }
+
     function filterQuestions(subject, btnElement) {
         currentSubject = subject;
         currentLesson = 'all';
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#course-filters .filter-btn').forEach(b => b.classList.remove('active'));
         btnElement.classList.add('active');
         renderLessonButtons();
         renderQuestions();
@@ -2782,9 +2821,19 @@
 <script src="q22.js?v=8"></script>
 <script src="q3.js?v=1"></script>
 <script src="qeco.js?v=1"></script>
-<script src="exam.js?v=5"></script>
+<script src="chem1.js?v=1"></script>
+<script src="phys1.js?v=1"></script>
+<script src="phys2.js?v=1"></script>
+<script src="math1.js?v=1"></script>
+<script src="math2.js?v=1"></script>
+<script src="math3.js?v=1"></script>
+<script src="chem2.js?v=1"></script>
+<script src="chem3.js?v=1"></script>
+<script src="chem4.js?v=1"></script>
+<script src="exam.js?v=7"></script>
 
 <script>
+    renderCourseButtons();
     renderQuestions();
 </script>
 

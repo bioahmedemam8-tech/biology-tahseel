@@ -17,6 +17,27 @@
     let teacherSelectedLessons = new Set();
     let teacherCurrentFilteredIndices = [];
     let lastGeneratedUrl = "";
+    let isComprehensiveExam = false;
+
+    function materialOf(q) {
+        if (q.material) return q.material;
+        if (q.subject && q.subject.startsWith('كيمياء')) return 'كيمياء';
+        if (q.subject && q.subject.startsWith('فيزياء')) return 'فيزياء';
+        if (q.subject && q.subject.startsWith('رياضيات')) return 'رياضيات';
+        return 'أحياء';
+    }
+
+    function coursesForMaterial(material) {
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 1-2', 'أحياء 2-2', 'أحياء 3', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        const courses = [...new Set(questionsBank
+            .filter(q => material === 'all' || materialOf(q) === material)
+            .map(q => q.subject).filter(Boolean))];
+        courses.sort((a, b) => {
+            const ia = preferredOrder.indexOf(a), ib = preferredOrder.indexOf(b);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        });
+        return courses;
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const sharedExamData = urlParams.get('exam');
@@ -73,8 +94,11 @@
             <span id="visitors-badge" style="background:rgba(255,255,255,0.2); padding:6px 14px; border-radius:20px; font-size:0.9rem; font-weight:bold;">
                 👥 عدد الاختبارات المُنجزة: <strong id="exam-counter-val">${savedCount}</strong>
             </span>
-            <button onclick="openSelfExamSetup()" style="background:#f59e0b; color:#fff; border:none; padding:8px 18px; border-radius:20px; font-weight:bold; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-                📝 اختبر نفسك (اختبار ذاتي)
+            <button onclick="openComprehensiveSetup()" style="background:#dc2626; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.25);">
+                🎯 اختبار تحصيلي شامل
+            </button>
+            <button onclick="openSelfExamSetup()" style="background:#f59e0b; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                📚 اختبار في مادة واحدة
             </button>
             <button onclick="openTeacherPanel()" style="background:#1e293b; color:#fff; border:1px solid rgba(255,255,255,0.3); padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-family:inherit;">
                 🔐 لوحة المعلم (إنشاء اختبار)
@@ -112,8 +136,9 @@
         selfSelectedLessons.clear();
         const modal = document.getElementById('exam-overlay');
         modal.style.display = 'block';
-        const subjects = [...new Set(questionsBank.map(q => q.subject))];
-        const subjOptions = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+        const materials = [...new Set(questionsBank.map(q => materialOf(q)))];
+        const materialOptions = materials.map(m => `<option value="${m}">${m}</option>`).join('');
+        const subjOptions = coursesForMaterial('all').map(s => `<option value="${s}">${s}</option>`).join('');
 
         modal.innerHTML = `
             <div style="max-width:600px; margin:25px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
@@ -125,18 +150,23 @@
                 <input id="stu-name" type="text" placeholder="اكتب اسمك الثلاثي هنا..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
                 <label style="display:block; font-weight:bold; margin-bottom:6px;">المدرسة أو الفصل (اختياري):</label>
                 <input id="stu-school" type="text" placeholder="مثال: ثانوية أضواء البيان..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
-                <label style="display:block; font-weight:bold; margin-bottom:6px;">1️⃣ اختر المقرر:</label>
+                <label style="display:block; font-weight:bold; margin-bottom:6px;">1️⃣ اختر المادة:</label>
+                <select id="self-material" onchange="onSelfMaterialChange()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
+                    <option value="all">كل المواد</option>
+                    ${materialOptions}
+                </select>
+                <label style="display:block; font-weight:bold; margin-bottom:6px;">2️⃣ اختر المقرر:</label>
                 <select id="self-subject" onchange="onSelfSubjectChange()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
                     <option value="all">شامل جميع المقررات</option>
                     ${subjOptions}
                 </select>
                 <div id="self-lessons-wrapper" style="display:none; margin-bottom:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
-                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e; font-size:0.9rem;">2️⃣ حدد درساً أو أكثر (أو اتركها فارغة لاختبار شامل للمقرر):</label>
+                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e; font-size:0.9rem;">3️⃣ حدد درساً أو أكثر (أو اتركها فارغة لاختبار شامل للمقرر):</label>
                     <div id="self-lessons-box" style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto;"></div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
                     <div>
-                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">3️⃣ عدد الأسئلة (المتاح: <span id="self-avail-count">${questionsBank.length}</span>):</label>
+                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">4️⃣ عدد الأسئلة (المتاح: <span id="self-avail-count">${questionsBank.length}</span>):</label>
                         <select id="self-count" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
                             <option value="5">5 أسئلة</option>
                             <option value="10" selected>10 أسئلة</option>
@@ -147,7 +177,7 @@
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">4️⃣ مدة الاختبار:</label>
+                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">5️⃣ مدة الاختبار:</label>
                         <select id="self-time" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
                             <option value="0">مفتوح (بدون مؤقت)</option>
                             <option value="5">5 دقائق</option>
@@ -165,6 +195,18 @@
         `;
     };
 
+    window.onSelfMaterialChange = function() {
+        const material = document.getElementById('self-material').value;
+        selfSelectedLessons.clear();
+        const subjectSelect = document.getElementById('self-subject');
+        const courses = coursesForMaterial(material);
+        subjectSelect.innerHTML = '<option value="all">شامل جميع المقررات</option>' +
+            courses.map(c => `<option value="${c}">${c}</option>`).join('');
+        subjectSelect.value = 'all';
+        document.getElementById('self-lessons-wrapper').style.display = 'none';
+        updateSelfAvailableCount();
+    };
+
     window.onSelfSubjectChange = function() {
         const subj = document.getElementById('self-subject').value;
         selfSelectedLessons.clear();
@@ -172,7 +214,7 @@
         const box = document.getElementById('self-lessons-box');
         if (subj === 'all') {
             wrapper.style.display = 'none';
-            document.getElementById('self-avail-count').textContent = questionsBank.length;
+            updateSelfAvailableCount();
             return;
         }
         const filtered = questionsBank.filter(q => q.subject === subj);
@@ -193,8 +235,12 @@
     };
 
     function updateSelfAvailableCount() {
+        const materialEl = document.getElementById('self-material');
+        const material = materialEl ? materialEl.value : 'all';
         const subj = document.getElementById('self-subject').value;
-        let pool = subj === 'all' ? questionsBank : questionsBank.filter(q => q.subject === subj);
+        let pool = questionsBank.filter(q =>
+            (material === 'all' || materialOf(q) === material) &&
+            (subj === 'all' || q.subject === subj));
         if (selfSelectedLessons.size > 0) pool = pool.filter(q => selfSelectedLessons.has(q.lesson));
         document.getElementById('self-avail-count').textContent = pool.length;
     }
@@ -222,16 +268,106 @@
         if (!name) { alert("يرجى كتابة اسمك الثلاثي أولاً"); return; }
         studentInfo.name = name;
         studentInfo.school = document.getElementById('stu-school').value.trim() || "غير محدد";
+        const materialEl = document.getElementById('self-material');
+        const material = materialEl ? materialEl.value : 'all';
         const subj = document.getElementById('self-subject').value;
         const count = parseInt(document.getElementById('self-count').value, 10);
         const chosenMins = parseInt(document.getElementById('self-time').value, 10);
-        let pool = subj === 'all' ? [...questionsBank] : questionsBank.filter(q => q.subject === subj);
+        let pool = questionsBank.filter(q =>
+            (material === 'all' || materialOf(q) === material) &&
+            (subj === 'all' || q.subject === subj));
         if (selfSelectedLessons.size > 0) pool = pool.filter(q => selfSelectedLessons.has(q.lesson));
         if (pool.length === 0) { alert("لا توجد أسئلة متاحة في هذا الاختيار"); return; }
         pool.sort(() => Math.random() - 0.5);
         examQuestions = pool.slice(0, Math.min(count, pool.length));
         const lessonsLabel = selfSelectedLessons.size > 0 ? ` (${Array.from(selfSelectedLessons).join('، ')})` : '';
-        activeExamTitle = subj === 'all' ? "اختبار تحصيلي شامل" : `اختبار ذاتي: ${subj}${lessonsLabel}`;
+        isComprehensiveExam = false;
+        activeExamTitle = (material === 'all' && subj === 'all')
+            ? "اختبار تحصيلي شامل"
+            : `اختبار ذاتي: ${subj === 'all' ? material : subj}${lessonsLabel}`;
+        launchExamEngine(chosenMins);
+    };
+
+
+    function shuffledCopy(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    window.openComprehensiveSetup = function() {
+        const modal = document.getElementById('exam-overlay');
+        modal.style.display = 'block';
+        modal.innerHTML = `
+            <div style="max-width:600px; margin:25px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <h2 style="margin:0; color:#dc2626;">🎯 اختبار تحصيلي شامل</h2>
+                    <button onclick="closeExamOverlay()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;">إغلاق ✖</button>
+                </div>
+                <p style="color:#475569; margin-top:0; line-height:1.7;">اختبار محاكاة موزّع بالتساوي تقريباً على المواد الأربع: <strong>الأحياء، الكيمياء، الفيزياء، الرياضيات</strong>. اختر عدد الأسئلة والمدة وابدأ.</p>
+                <label style="display:block; font-weight:bold; margin-bottom:6px;">اسم الطالب الثلاثي (مطلوب):</label>
+                <input id="stu-name" type="text" placeholder="اكتب اسمك الثلاثي هنا..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
+                <label style="display:block; font-weight:bold; margin-bottom:6px;">المدرسة أو الفصل (اختياري):</label>
+                <input id="stu-school" type="text" placeholder="مثال: ثانوية أضواء البيان..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-family:inherit;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+                    <div>
+                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">عدد الأسئلة:</label>
+                        <select id="comp-count" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+                            <option value="20">20 سؤالاً (5 من كل مادة)</option>
+                            <option value="40" selected>40 سؤالاً (10 من كل مادة)</option>
+                            <option value="60">60 سؤالاً (15 من كل مادة)</option>
+                            <option value="80">80 سؤالاً (20 من كل مادة)</option>
+                            <option value="100">100 سؤال (25 من كل مادة)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">مدة الاختبار:</label>
+                        <select id="comp-time" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+                            <option value="0">مفتوح (بدون مؤقت)</option>
+                            <option value="15">15 دقيقة</option>
+                            <option value="30" selected>30 دقيقة</option>
+                            <option value="45">45 دقيقة</option>
+                            <option value="60">60 دقيقة</option>
+                            <option value="90">90 دقيقة</option>
+                            <option value="120">120 دقيقة</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="startComprehensiveExam()" style="width:100%; background:#dc2626; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الشامل الآن</button>
+            </div>
+        `;
+    };
+
+    window.startComprehensiveExam = function() {
+        const name = document.getElementById('stu-name').value.trim();
+        if (!name) { alert("يرجى كتابة اسمك الثلاثي أولاً"); return; }
+        studentInfo.name = name;
+        studentInfo.school = document.getElementById('stu-school').value.trim() || "غير محدد";
+        const count = parseInt(document.getElementById('comp-count').value, 10);
+        const chosenMins = parseInt(document.getElementById('comp-time').value, 10);
+        const materials = ['أحياء', 'كيمياء', 'فيزياء', 'رياضيات'];
+        const base = Math.floor(count / materials.length);
+        let remainder = count - base * materials.length;
+        const quotas = {};
+        materials.forEach(m => { quotas[m] = base; });
+        // distribute the remainder one by one in random material order (fair when count % 4 != 0)
+        shuffledCopy(materials).forEach(m => { if (remainder > 0) { quotas[m]++; remainder--; } });
+        let picked = [];
+        const distribution = {};
+        materials.forEach(m => {
+            const pool = shuffledCopy(questionsBank.filter(q => materialOf(q) === m));
+            const take = pool.slice(0, Math.min(quotas[m], pool.length));
+            distribution[m] = take.length;
+            picked = picked.concat(take);
+        });
+        if (picked.length === 0) { alert("لا توجد أسئلة متاحة"); return; }
+        examQuestions = shuffledCopy(picked);
+        window.__lastExamDistribution = distribution;
+        isComprehensiveExam = true;
+        activeExamTitle = "اختبار تحصيلي شامل (الأحياء، الكيمياء، الفيزياء، الرياضيات)";
         launchExamEngine(chosenMins);
     };
 
@@ -331,6 +467,7 @@
             const isCorrect = uAns === q.correctIndex;
             return `
                 <div style="border:1px solid ${isCorrect ? '#86efac' : '#fca5a5'}; background:${isCorrect ? '#f0fdf4' : '#fef2f2'}; padding:15px; border-radius:10px; margin-bottom:12px;">
+                    <div style="font-size:0.82rem; color:#0284c7; font-weight:bold; margin-bottom:4px;">${q.subject} - ${q.lesson || ''}</div>
                     <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${q.question}</div>
                     <div>إجابتك: <strong>${uAns !== null ? q.options[uAns] : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
                     ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${q.options[q.correctIndex]}</strong></div>` : ''}
@@ -347,6 +484,39 @@
             ? `<button onclick="retryWrongQuestions()" style="background:#dc2626; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">🔁 تدرب على أخطائك فقط (${lastWrongQuestions.length})</button>`
             : '';
 
+
+        const materialLabels = { 'أحياء': 'الأحياء', 'كيمياء': 'الكيمياء', 'فيزياء': 'الفيزياء', 'رياضيات': 'الرياضيات' };
+        const matStats = {};
+        examQuestions.forEach((q, i) => {
+            const m = materialOf(q);
+            if (!matStats[m]) matStats[m] = { correct: 0, total: 0 };
+            matStats[m].total++;
+            if (userAnswers[i] === q.correctIndex) matStats[m].correct++;
+        });
+        const breakdownRows = ['أحياء', 'كيمياء', 'فيزياء', 'رياضيات']
+            .filter(m => matStats[m])
+            .map(m => {
+                const st = matStats[m];
+                const pct = Math.round((st.correct / st.total) * 100);
+                return `<tr>
+                    <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; font-weight:bold;">${materialLabels[m]}</td>
+                    <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:center;">${st.correct} / ${st.total}</td>
+                    <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:center;">${pct}%</td>
+                    <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; min-width:120px;"><div style="background:#e2e8f0; border-radius:999px; height:10px; overflow:hidden;"><div style="background:${pct >= 70 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#dc2626'}; width:${pct}%; height:100%;"></div></div></td>
+                </tr>`;
+            }).join('');
+        const breakdownHtml = `
+            <h3 style="color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📊 تحليل النتيجة حسب المادة:</h3>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px; background:#f8fafc; border-radius:10px; overflow:hidden;">
+                <thead><tr style="background:#e0f2fe;">
+                    <th style="padding:8px 10px; text-align:right;">المادة</th>
+                    <th style="padding:8px 10px;">الصحيح</th>
+                    <th style="padding:8px 10px;">النسبة</th>
+                    <th style="padding:8px 10px;"></th>
+                </tr></thead>
+                <tbody>${breakdownRows}</tbody>
+            </table>`;
+
         const modal = document.getElementById('exam-overlay');
         modal.innerHTML = `
             <div style="max-width:750px; margin:20px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
@@ -362,6 +532,7 @@
                     ${retryWrongBtn}
                     <button onclick="closeExamOverlay()" style="background:#1e293b; color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">العودة لبنك الأسئلة</button>
                 </div>
+                ${breakdownHtml}
                 <h3 style="color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📋 مراجعة الإجابات والشرح التفصيلي:</h3>
                 ${reviewHtml}
             </div>
@@ -379,6 +550,7 @@
 
     window.retryWrongQuestions = function() {
         if (lastWrongQuestions.length === 0) return;
+        isComprehensiveExam = false;
         examQuestions = [...lastWrongQuestions];
         activeExamTitle = "مراجعة الأخطاء: " + activeExamTitle;
         launchExamEngine(0);
