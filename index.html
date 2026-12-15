@@ -316,6 +316,12 @@
             color: var(--text-muted);
             font-size: 0.9rem;
         }
+    .math-matrix{display:inline-table;vertical-align:middle;direction:ltr;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:2px 4px;margin:0 4px;border-collapse:separate;}
+        .math-matrix-row{display:table-row;}
+        .math-matrix-cell{display:table-cell;padding:1px 6px;text-align:center;white-space:nowrap;}
+        .math-sqrt{white-space:nowrap;}
+        .math-sqrt-radicand{border-top:1px solid currentColor;padding:0 2px;}
+        sub,sup{font-size:0.75em;line-height:0;}
     </style>
 </head>
 <body>
@@ -811,7 +817,7 @@
         {
             question: "أي من الحشرات التالية تمتلك أجزاء فم أنبوبية ملتفة تلائم امتصاص رحيق الأزهار والسوائل؟",
             options: ["الفراش والعث", "البعوض والبق", "الجراد والخنافس", "الذباب المنزلي"],
-            correctIndex:3,
+            correctIndex: 0,
             year: "1446",
             subject: "أحياء 1",
             lesson: "المفصليات",
@@ -1314,12 +1320,12 @@
     },
     {
         question: "إذا احتوى الجدار الخلوي لخلية بكتيرية على طبقة سميكة من الببتيدوجلايكان، فإنه عند صبغها بصبغة جرام تتلون باللون:",
-        options: ["البنفسجي (القرمزي)", "الوردي الفاتح", "الأصفر", "البرتقالي"],
+        options: ["البنفسجي الداكن", "الوردي الفاتح", "الأصفر", "البرتقالي"],
         correctIndex: 0,
         year: "1446",
         subject: "أحياء 1",
         lesson: "البكتيريا والفيروسات",
-        explanation: "البكتيريا موجبة جرام تمتلك طبقة سميكة من الببتيدوجلايكان تمتص الصبغة فتظهر باللون البنفسجي الداكن أو القرمزي."
+        explanation: "البكتيريا موجبة جرام تمتلك طبقة سميكة من الببتيدوجلايكان تمتص الصبغة فتظهر باللون البنفسجي الداكن."
     },
     {
         question: "يتم تبادل المادة الوراثية (البلازميد) بين خليتين بكتيريتين لزيادة التنوع الوراثي من خلال:",
@@ -1520,7 +1526,7 @@
         explanation: "تجمع الفجوة المنقبضة الماء الزائد الذي يدخل الخلية بالخاصية الأسموزية وتطرده للخارج للحفاظ على الاتزان المائي."
     },
     {
-        question: "ينكمش البراميسيوم ويموت عند وضعه في بيئة مائية إذا حدث خلل وظيفي في:",
+        question: "ينتفخ البراميسيوم وقد ينفجر عند وضعه في بيئة مائية عذبة إذا حدث خلل وظيفي في:",
         options: ["الفجوة المنقبضة", "النواة الكبيرة", "النواة الصغيرة", "الأهداب"],
         correctIndex: 0,
         year: "1446",
@@ -1880,8 +1886,8 @@
         explanation: "تزيد الفطريات الجذرية من المساحة السطحية لجذور النبات فتضاعف قدرتها على امتصاص الماء والفوسفات والأملاح المعدنية."
     },
     {
-        question: "ما فائدة الفطريات الجذرية التي تنمو متكافلة على درنات البطاطس وجذور المحاصيل؟",
-        options: ["زيادة امتصاص الماء والمحاصيل الزراعية", "تقليص حجم الدرنات", "تحليل نشا البطاطس", "منع عملية البناء الضوئي"],
+        question: "ما فائدة الفطريات الجذرية التي تنمو متكافلة على جذور المحاصيل؟",
+        options: ["زيادة امتصاص الماء والأملاح المعدنية", "تقليص حجم الجذور", "تحليل نشا النبات", "منع عملية البناء الضوئي"],
         correctIndex: 0,
         year: "1447",
         subject: "أحياء 1",
@@ -2079,12 +2085,12 @@
     },
     {
         question: "أي من المخلوقات الآتية يُستخرج من هيكله مادة تُستخدم في الطب لتجميل وترميم عظام الوجه؟",
-        options: ["الإسفنج", "المرجان", "الهيدرا", "قنديل البحر"],
+        options: ["المرجان", "الإسفنج", "الهيدرا", "قنديل البحر"],
         correctIndex: 0,
         year: "1446",
         subject: "أحياء 1",
         lesson: "مدخل إلى الحيوانات",
-        explanation: "تُستخرج من شويكات بعض الإسفنجيات البحرية مواد حيوية تُستخدم في الجراحات التجميلية والترميمية للعظام."
+        explanation: "يُستخرج من هيكل المرجان مادة هيدروكسي أباتيت التي تُستخدم في الجراحات التجميلية والترميمية لعظام الوجه."
     },
     {
         question: "أي من طرق التكاثر التالية لا يُعد من طرق التكاثر اللاجنسي في الإسفنج؟",
@@ -2106,12 +2112,12 @@
     },
     {
         question: "ما وجه التشابه الأساسي بين الإسفنجيات واللاسعات (الجوفمعويات) في تركيب الجسم؟",
-        options: ["وجود فتحة واحدة للجسم يدخل منها الماء والغذاء وتخرج الفضلات", "امتلاك أنسجة عصبية معقدة", "وجود تناظر جانبي", "امتلاك تجويف جسمي حقيقي"],
+        options: ["كلاهما من اللافقاريات المائية البسيطة التركيب عديمة الأعضاء المعقدة", "امتلاك أنسجة عصبية معقدة", "وجود تناظر جانبي", "امتلاك تجويف جسمي حقيقي"],
         correctIndex: 0,
         year: "1447",
         subject: "أحياء 1",
         lesson: "مدخل إلى الحيوانات",
-        explanation: "كلاهما له فتحة واحدة رئيسية للجسم (الفويهة في الإسفنج، وفتحة الفم/الشرج في التجويف المعوي الوعائي للاسعات)."
+        explanation: "الإسفنجيات واللاسعات لافقاريات مائية بسيطة التركيب؛ يدخل الماء إلى الإسفنج من ثقوب جانبية عديدة ويخرج من الفويهة، بينما للاسعات فتحة واحدة هي الفم والشرج معاً."
     },
     {
         question: "ما الفرق التركيبي الجوهري الذي يميز اللاسعات عن الإسفنجيات؟",
@@ -2210,7 +2216,7 @@
         year: "1446",
         subject: "أحياء 1",
         lesson: "الديدان والرخويات",
-        explanation: "تنتقل الدودة الشريطية للإنسان عند تناول لحوم الأبقار غير المطهوة جيداً والمحتوية على حويصلات يرقية، وتثبت نفسها في الأمعاء بالممصات والخطاطيف."
+        explanation: "تنتقل الدودة الشريطية للإنسان عند تناول لحوم الأبقار غير المطهوة جيداً والمحتوية على حويصلات يرقية، وتثبت نفسها في الأمعاء بالممصات دون خطاطيف."
     },
     {
         question: "الصفة التشريحية التي تتميز بها الديدان الأسطوانية (النيماتودا) عن الديدان المفلطحة هي:",
@@ -2660,7 +2666,117 @@
         container.innerHTML = html;
     }
 
-    function shuffleArray(array, correctIndex) {
+// Lightweight math display formatter. Input is plain text from the question
+// bank; output is safe HTML. The original text is HTML-escaped FIRST, then
+// math transforms are applied, so tags in the data can never be injected.
+// Sole exception, preserved deliberately: an exact <span dir="ltr">...</span>
+// (no other attributes, non-nested) is kept as a direction wrapper, while
+// its inner text is still escaped and formatted. Any other tag/attribute
+// (e.g. <span dir="ltr" onclick=...>) is escaped like everything else.
+// Note: [[x]] (single cell, no comma) is the greatest-integer notation in
+// the bank, NOT a matrix, so it is left untouched.
+const MATH_TEXT_CSS = [
+    '.math-matrix{display:inline-table;vertical-align:middle;direction:ltr;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:2px 4px;margin:0 4px;border-collapse:separate;}',
+    '.math-matrix-row{display:table-row;}',
+    '.math-matrix-cell{display:table-cell;padding:1px 6px;text-align:center;white-space:nowrap;}',
+    '.math-sqrt{white-space:nowrap;}',
+    '.math-sqrt-radicand{border-top:1px solid currentColor;padding:0 2px;}',
+    'sub,sup{font-size:0.75em;line-height:0;}'
+].join('\n');
+
+function ensureMathTextStyles() {
+    if (typeof document === 'undefined' || document.getElementById('math-text-styles')) return;
+    const st = document.createElement('style');
+    st.id = 'math-text-styles';
+    st.textContent = MATH_TEXT_CSS;
+    (document.head || document.documentElement).appendChild(st);
+}
+
+function escapeHtmlText(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// sqrt / subscript / superscript on already-escaped text (no matrices here).
+function formatInlineMath(s) {
+    s = s.replace(/sqrt\(\s*((?:[^()]|\([^()]*\))*)\)/g, function(m, inner) {
+        inner = inner.trim();
+        if (!inner) return m;
+        return '<span class="math-sqrt" dir="ltr">√<span class="math-sqrt-radicand">' +
+               formatInlineMath(inner) + '</span></span>';
+    });
+    // Subscript: a_23, a_{23}, a_n, log_2. The base must be a single letter
+    // not preceded by another letter (or the word log), so snake_case words
+    // in ordinary text are not mangled.
+    s = s.replace(/(^|[^A-Za-z])(log|[A-Za-z])_\{([^{}]+)\}/g, '$1$2<sub>$3</sub>');
+    s = s.replace(/(^|[^A-Za-z])(log|[A-Za-z])_(-?\d+|-?[A-Za-z])/g, function(m, pre, base, sub, offset, str) {
+        let rest = '';
+        // a_23b is ambiguous; take one digit as the subscript, keep the rest.
+        if (/^\d{2,}$/.test(sub) && /[A-Za-z]/.test(str[offset + m.length] || '')) {
+            rest = sub.slice(1); sub = sub[0];
+        }
+        return pre + base + '<sub>' + sub + '</sub>' + rest;
+    });
+    // Superscript: x^2, x^(n-1), x^{...}, f^-1(x), e^x, a^2b^2.
+    s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^\{([^{}]+)\}/g, '$1<sup>$2</sup>');
+    s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^\(([^()]*)\)/g, function(m, base, exp) {
+        exp = exp.trim();
+        return exp ? base + '<sup>' + formatInlineMath(exp) + '</sup>' : m;
+    });
+    s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^(-?\d+(?:\.\d+)?|-?[A-Za-z])/g, function(m, base, exp, offset, str) {
+        let rest = '';
+        // a^23b is ambiguous; take one digit as the exponent, keep the rest.
+        if (/^\d{2,}$/.test(exp) && /[A-Za-z]/.test(str[offset + m.length] || '')) {
+            rest = exp.slice(1); exp = exp[0];
+        }
+        return base + '<sup>' + exp + '</sup>' + rest;
+    });
+    return s;
+}
+
+// [[1,2],[3,4]] -> HTML matrix. Generated HTML is parked behind private-use
+// placeholders so later transforms cannot touch the markup itself.
+function formatMatrices(s) {
+    const placeholders = [];
+    const text = s.replace(/\[\[([^\[\]]*)\](?:\s*,\s*\[[^\[\]]*\])*\]/g, function(m) {
+        const rows = Array.from(m.matchAll(/\[([^\[\]]*)\]/g))
+            .map(r => r[1].split(',').map(c => c.trim()));
+        const isMatrix = rows.length > 1 || rows[0].length > 1;
+        if (!isMatrix) return m; // [[x]] = greatest integer, leave as is
+        const cols = rows[0].length;
+        const valid = rows.every(r => r.length === cols &&
+            r.every(c => c !== '' && /^[A-Za-z0-9+\-*/.^_() ]+$/.test(c)));
+        if (!valid) return m; // ragged or unexpected content: leave untouched
+        const html = '<span class="math-matrix" dir="ltr">' + rows.map(r =>
+            '<span class="math-matrix-row">' + r.map(c =>
+                '<span class="math-matrix-cell">' + formatInlineMath(c) + '</span>'
+            ).join('') + '</span>'
+        ).join('') + '</span>';
+        placeholders.push(html);
+        return '\uE002' + (placeholders.length - 1) + '\uE003';
+    });
+    return { text: text, placeholders: placeholders };
+}
+
+function formatMathText(text) {
+    if (text === null || text === undefined) return '';
+    ensureMathTextStyles();
+    const spans = [];
+    let s = String(text).replace(/<span\s+dir\s*=\s*(["'])ltr\1\s*>([\s\S]*?)<\/span>/gi,
+        function(m, quote, inner) {
+            spans.push(inner);
+            return '\uE000' + (spans.length - 1) + '\uE001';
+        });
+    s = escapeHtmlText(s);
+    const mx = formatMatrices(s);
+    s = formatInlineMath(mx.text);
+    s = s.replace(/\uE002(\d+)\uE003/g, (m, i) => mx.placeholders[Number(i)] || m);
+    s = s.replace(/\uE000(\d+)\uE001/g,
+        (m, i) => '<span dir="ltr">' + formatMathText(spans[Number(i)] || '') + '</span>');
+    return s;
+}
+
+        function shuffleArray(array, correctIndex) {
         const correct = (typeof correctIndex === 'number') ? correctIndex : 0;
         const arr = array.map((item, idx) => ({ text: item, isCorrect: idx === correct }));
         for (let i = arr.length - 1; i > 0; i--) {
@@ -2731,7 +2847,7 @@
                 optionsHTML += `
                     <button class="option-btn" data-correct="${opt.isCorrect}" onclick="checkAnswer(this, ${qIndex})">
                         <span class="option-letter">${letters[optIdx]}</span>
-                        <span>${opt.text}</span>
+                        <span>${formatMathText(opt.text)}</span>
                     </button>
                 `;
             });
@@ -2744,12 +2860,12 @@
                     ${lessonBadge}
                     <span class="badge badge-year">${(!q.year || q.year === 'تدريبي') ? 'تدريبي' : 'تجميعات ' + q.year}</span>
                 </div>
-                <div class="q-text">${qIndex + 1}. ${q.question}</div>
+                <div class="q-text">${qIndex + 1}. ${formatMathText(q.question)}</div>
                 <div class="options-grid" id="options-${qIndex}">
                     ${optionsHTML}
                 </div>
                 <div class="explanation-box" id="exp-${qIndex}">
-                    <strong>التوضيح العلمي:</strong> ${q.explanation}
+                    <strong>التوضيح العلمي:</strong> ${formatMathText(q.explanation)}
                 </div>
             `;
             container.appendChild(card);

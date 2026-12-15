@@ -19,6 +19,145 @@
     let lastGeneratedUrl = "";
     let isComprehensiveExam = false;
 
+    // === formatMathText:start ===
+    // Lightweight math display formatter. Input is plain text from the question
+    // bank; output is safe HTML. The original text is HTML-escaped FIRST, then
+    // math transforms are applied, so tags in the data can never be injected.
+    // Sole exception, preserved deliberately: an exact <span dir="ltr">...</span>
+    // (no other attributes, non-nested) is kept as a direction wrapper, while
+    // its inner text is still escaped and formatted. Any other tag/attribute
+    // (e.g. <span dir="ltr" onclick=...>) is escaped like everything else.
+    // Note: [[x]] (single cell, no comma) is the greatest-integer notation in
+    // the bank, NOT a matrix, so it is left untouched.
+    const MATH_TEXT_CSS = [
+        '.math-matrix{display:inline-table;vertical-align:middle;direction:ltr;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:2px 4px;margin:0 4px;border-collapse:separate;}',
+        '.math-matrix-row{display:table-row;}',
+        '.math-matrix-cell{display:table-cell;padding:1px 6px;text-align:center;white-space:nowrap;}',
+        '.math-sqrt{white-space:nowrap;}',
+        '.math-sqrt-radicand{border-top:1px solid currentColor;padding:0 2px;}',
+        'sub,sup{font-size:0.75em;line-height:0;}'
+    ].join('\n');
+
+    function ensureMathTextStyles() {
+        if (typeof document === 'undefined' || document.getElementById('math-text-styles')) return;
+        const st = document.createElement('style');
+        st.id = 'math-text-styles';
+        st.textContent = MATH_TEXT_CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+
+    function escapeHtmlText(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // sqrt / subscript / superscript on already-escaped text (no matrices here).
+    function formatInlineMath(s) {
+        s = s.replace(/sqrt\(\s*((?:[^()]|\([^()]*\))*)\)/g, function(m, inner) {
+            inner = inner.trim();
+            if (!inner) return m;
+            return '<span class="math-sqrt" dir="ltr">√<span class="math-sqrt-radicand">' +
+                   formatInlineMath(inner) + '</span></span>';
+        });
+        // Subscript: a_23, a_{23}, a_n, log_2. The base must be a single letter
+        // not preceded by another letter (or the word log), so snake_case words
+        // in ordinary text are not mangled.
+        s = s.replace(/(^|[^A-Za-z])(log|[A-Za-z])_\{([^{}]+)\}/g, '$1$2<sub>$3</sub>');
+        s = s.replace(/(^|[^A-Za-z])(log|[A-Za-z])_(-?\d+|-?[A-Za-z])/g, function(m, pre, base, sub, offset, str) {
+            let rest = '';
+            // a_23b is ambiguous; take one digit as the subscript, keep the rest.
+            if (/^\d{2,}$/.test(sub) && /[A-Za-z]/.test(str[offset + m.length] || '')) {
+                rest = sub.slice(1); sub = sub[0];
+            }
+            return pre + base + '<sub>' + sub + '</sub>' + rest;
+        });
+        // Superscript: x^2, x^(n-1), x^{...}, f^-1(x), e^x, a^2b^2.
+        s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^\{([^{}]+)\}/g, '$1<sup>$2</sup>');
+        s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^\(([^()]*)\)/g, function(m, base, exp) {
+            exp = exp.trim();
+            return exp ? base + '<sup>' + formatInlineMath(exp) + '</sup>' : m;
+        });
+        s = s.replace(/([A-Za-z0-9\)\]>\uE001\uE003])\^(-?\d+(?:\.\d+)?|-?[A-Za-z])/g, function(m, base, exp, offset, str) {
+            let rest = '';
+            // a^23b is ambiguous; take one digit as the exponent, keep the rest.
+            if (/^\d{2,}$/.test(exp) && /[A-Za-z]/.test(str[offset + m.length] || '')) {
+                rest = exp.slice(1); exp = exp[0];
+            }
+            return base + '<sup>' + exp + '</sup>' + rest;
+        });
+        return s;
+    }
+
+    // [[1,2],[3,4]] -> HTML matrix. Generated HTML is parked behind private-use
+    // placeholders so later transforms cannot touch the markup itself.
+    function formatMatrices(s) {
+        const placeholders = [];
+        const text = s.replace(/\[\[([^\[\]]*)\](?:\s*,\s*\[[^\[\]]*\])*\]/g, function(m) {
+            const rows = Array.from(m.matchAll(/\[([^\[\]]*)\]/g))
+                .map(r => r[1].split(',').map(c => c.trim()));
+            const isMatrix = rows.length > 1 || rows[0].length > 1;
+            if (!isMatrix) return m; // [[x]] = greatest integer, leave as is
+            const cols = rows[0].length;
+            const valid = rows.every(r => r.length === cols &&
+                r.every(c => c !== '' && /^[A-Za-z0-9+\-*/.^_() ]+$/.test(c)));
+            if (!valid) return m; // ragged or unexpected content: leave untouched
+            const html = '<span class="math-matrix" dir="ltr">' + rows.map(r =>
+                '<span class="math-matrix-row">' + r.map(c =>
+                    '<span class="math-matrix-cell">' + formatInlineMath(c) + '</span>'
+                ).join('') + '</span>'
+            ).join('') + '</span>';
+            placeholders.push(html);
+            return '\uE002' + (placeholders.length - 1) + '\uE003';
+        });
+        return { text: text, placeholders: placeholders };
+    }
+
+    function formatMathText(text) {
+        if (text === null || text === undefined) return '';
+        ensureMathTextStyles();
+        const spans = [];
+        let s = String(text).replace(/<span\s+dir\s*=\s*(["'])ltr\1\s*>([\s\S]*?)<\/span>/gi,
+            function(m, quote, inner) {
+                spans.push(inner);
+                return '\uE000' + (spans.length - 1) + '\uE001';
+            });
+        s = escapeHtmlText(s);
+        const mx = formatMatrices(s);
+        s = formatInlineMath(mx.text);
+        s = s.replace(/\uE002(\d+)\uE003/g, (m, i) => mx.placeholders[Number(i)] || m);
+        s = s.replace(/\uE000(\d+)\uE001/g,
+            (m, i) => '<span dir="ltr">' + formatMathText(spans[Number(i)] || '') + '</span>');
+        return s;
+    }
+    // === formatMathText:end ===
+
+    // === shuffleOptions:start ===
+    // Return a COPY of the question with its options shuffled (Fisher-Yates)
+    // and correctIndex recomputed to follow the correct option. The original
+    // bank object is never mutated. Tracking is by original index, so
+    // duplicate option texts are handled correctly.
+    function shuffledQuestionCopy(q) {
+        if (!q || !Array.isArray(q.options)) return q;
+        const copy = Object.assign({}, q, { options: q.options.slice() });
+        if (!Number.isInteger(q.correctIndex) ||
+            q.correctIndex < 0 || q.correctIndex >= q.options.length) {
+            return copy; // invalid correctIndex: leave order/index as they were
+        }
+        const order = q.options.map(function(_, i) { return i; });
+        for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+        }
+        copy.options = order.map(function(i) { return q.options[i]; });
+        copy.correctIndex = order.indexOf(q.correctIndex);
+        return copy;
+    }
+
+    function prepareExamQuestions(list) {
+        return Array.isArray(list) ? list.map(shuffledQuestionCopy) : [];
+    }
+    // === shuffleOptions:end ===
+
     function materialOf(q) {
         if (q.material) return q.material;
         if (q.subject && q.subject.startsWith('كيمياء')) return 'كيمياء';
@@ -380,6 +519,12 @@
     };
 
     function launchExamEngine(minutes) {
+        // Shuffle each question's options ONCE, here at launch. Every exam
+        // path funnels through this function (self / single-material,
+        // comprehensive, shared teacher link, retry-wrong), and rendering,
+        // selecting, prev/next, scoring and review all reuse these copies,
+        // so a question's option order never changes mid-exam.
+        examQuestions = prepareExamQuestions(examQuestions);
         currentExamIndex = 0;
         userAnswers = new Array(examQuestions.length).fill(null);
         clearInterval(examTimer);
@@ -417,7 +562,7 @@
 
         let optionsHtml = q.options.map((opt, idx) => {
             const isSelected = userAnswers[currentExamIndex] === idx;
-            return `<button onclick="selectExamOption(${idx})" style="display:block; width:100%; text-align:right; padding:12px 15px; margin-bottom:10px; border-radius:10px; border:2px solid ${isSelected ? '#0f766e' : '#e2e8f0'}; background:${isSelected ? '#f0fdfa' : '#fff'}; font-weight:${isSelected ? 'bold' : 'normal'}; cursor:pointer; font-family:inherit; font-size:1rem;">${opt}</button>`;
+            return `<button onclick="selectExamOption(${idx})" style="display:block; width:100%; text-align:right; padding:12px 15px; margin-bottom:10px; border-radius:10px; border:2px solid ${isSelected ? '#0f766e' : '#e2e8f0'}; background:${isSelected ? '#f0fdfa' : '#fff'}; font-weight:${isSelected ? 'bold' : 'normal'}; cursor:pointer; font-family:inherit; font-size:1rem;">${formatMathText(opt)}</button>`;
         }).join('');
 
         modal.innerHTML = `
@@ -429,7 +574,7 @@
                 </div>
                 <div style="font-size:0.85rem; color:#0284c7; margin-bottom:8px; font-weight:bold;">${q.subject} - ${q.lesson}${q.year ? ` <span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px; font-size:0.78rem; margin-right:6px;">${q.year}</span>` : ''}</div>
 
-                <h3 style="margin-top:0; margin-bottom:20px; line-height:1.6;">${q.question}</h3>
+                <h3 style="margin-top:0; margin-bottom:20px; line-height:1.6;">${formatMathText(q.question)}</h3>
                 <div>${optionsHtml}</div>
                 <div style="display:flex; justify-content:space-between; margin-top:25px; gap:10px;">
                     <button onclick="prevExamQ()" ${currentExamIndex === 0 ? 'disabled' : ''} style="padding:10px 20px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-family:inherit;">السابق</button>
@@ -468,10 +613,10 @@
             return `
                 <div style="border:1px solid ${isCorrect ? '#86efac' : '#fca5a5'}; background:${isCorrect ? '#f0fdf4' : '#fef2f2'}; padding:15px; border-radius:10px; margin-bottom:12px;">
                     <div style="font-size:0.82rem; color:#0284c7; font-weight:bold; margin-bottom:4px;">${q.subject} - ${q.lesson || ''}</div>
-                    <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${q.question}</div>
-                    <div>إجابتك: <strong>${uAns !== null ? q.options[uAns] : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
-                    ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${q.options[q.correctIndex]}</strong></div>` : ''}
-                    <div style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${q.explanation}</div>
+                    <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${formatMathText(q.question)}</div>
+                    <div>إجابتك: <strong>${uAns !== null ? formatMathText(q.options[uAns]) : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
+                    ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${formatMathText(q.options[q.correctIndex])}</strong></div>` : ''}
+                    <div style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${formatMathText(q.explanation)}</div>
                 </div>
             `;
         }).join('');
@@ -662,7 +807,7 @@
         listEl.innerHTML = teacherCurrentFilteredIndices.map(idx => {
             const q = questionsBank[idx];
             const isChecked = selectedForExam.has(idx) ? 'checked' : '';
-            return `<label style="display:block; padding:8px; border-bottom:1px solid #f1f5f9; cursor:pointer;"><input type="checkbox" ${isChecked} onchange="toggleQSelect(${idx}, this.checked)"> <span style="font-size:0.8rem; color:#0284c7; font-weight:bold;">[${q.subject} - ${q.lesson}]</span> ${q.question}</label>`;
+            return `<label style="display:block; padding:8px; border-bottom:1px solid #f1f5f9; cursor:pointer;"><input type="checkbox" ${isChecked} onchange="toggleQSelect(${idx}, this.checked)"> <span style="font-size:0.8rem; color:#0284c7; font-weight:bold;">[${q.subject} - ${q.lesson}]</span> ${formatMathText(q.question)}</label>`;
         }).join('');
     }
 
