@@ -18,6 +18,8 @@
     let teacherCurrentFilteredIndices = [];
     let lastGeneratedUrl = "";
     let isComprehensiveExam = false;
+    let examKind = 'exam';
+    let examFinished = false;
 
     // === formatMathText:start ===
     // Lightweight math display formatter. Input is plain text from the question
@@ -51,8 +53,187 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // sqrt / subscript / superscript on already-escaped text (no matrices here).
+    // === chemical formulas:start ===
+    // Chemical-formula display normalization (display layer only; bank text is
+    // never changed). A candidate is parsed as a sequence of real element
+    // symbols (H, He, Li, ...) and parenthesised groups, e.g. H2SO4, Ca(OH)2,
+    // (NH4)2SO4, CH3-CH2-OH segments. Plain subscript digits become Unicode
+    // subscripts (H2SO4 -> H₂SO₄, matching the bank's dominant style) and a
+    // trailing charge becomes Unicode superscript (NH4+ -> NH₄⁺, Ca2+ -> Ca²⁺,
+    // SO4^2- -> SO₄²⁻). Conservative by design, so look-alikes are left alone:
+    //  - a lone element+digit converts only for common diatomic/elemental forms
+    //    (H2, O2, N2, F2, Cl2, Br2, I2, O3, S8, P4, C60); V2/P1 (gas-law
+    //    variables), S10 (sequence sum), B12 (vitamin), C4 (plant pathway)
+    //    stay as written;
+    //  - lowercase variables/units (v2, a1, x1, m/s², sin30), years and plain
+    //    numbers, coefficients (2H2O keeps the leading 2 at full size),
+    //    exponents (x^2, [NH3]^2), a_23/log_2 and matrices are untouched;
+    //  - a trailing '-' is a bond, not a charge, when the formula itself is
+    //    preceded by '-' (-COO-, -O-) or followed by a letter (CH3-COO-CH3);
+    //  - abbreviations that are not element sequences (DNA, ATP, NAD+, FADH2)
+    //    are left as written.
+    const CHEM_ELEMENTS = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' '));
+    const CHEM_LONE = new Set(['H2', 'O2', 'N2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'S8', 'P4', 'C60']);
+    const CHEM_SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+    const CHEM_SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+    function chemSubscript(digits) {
+        return digits.replace(/[0-9]/g, d => CHEM_SUB_DIGITS[Number(d)]);
+    }
+    function chemSuperscript(text) {
+        return text.replace(/[0-9]/g, d => CHEM_SUP_DIGITS[Number(d)])
+                   .replace(/\+/g, '⁺').replace(/-/g, '⁻');
+    }
+
+    function formatChemicalFormulas(s) {
+        // Subscript right after an element/group: plain digits (to convert),
+        // Unicode subscript digits/n (already correct, kept), or group 'n'.
+        function parseSubscript(pos, allowN) {
+            let m = /^[0-9]+/.exec(s.slice(pos));
+            if (m) {
+                if (m[0].length > 3) return null; // year-like, not a subscript
+                return { end: pos + m[0].length, plain: m[0], rendered: chemSubscript(m[0]) };
+            }
+            m = /^[₀-₉ₙ₊₋]+/.exec(s.slice(pos));
+            if (m) return { end: pos + m[0].length, plain: null, rendered: m[0] };
+            if (allowN && s[pos] === 'n' && !/[A-Za-z0-9]/.test(s[pos + 1] || '')) {
+                return { end: pos + 1, plain: 'n', rendered: 'ₙ' };
+            }
+            return { end: pos, plain: null, rendered: '' };
+        }
+
+        // Sequence of element/group units starting at pos.
+        function parseUnits(pos, depth) {
+            let units = 0, rendered = '', hasPlainSub = false, last = null;
+            let badSub = false, allGasVars = true, badGroup = false;
+            while (pos < s.length) {
+                if (s[pos] === '(' && depth < 2) {
+                    const inner = parseUnits(pos + 1, depth + 1);
+                    if (!inner.units || s[inner.end] !== ')') break;
+                    const sub = parseSubscript(inner.end + 1, true);
+                    if (!sub) break;
+                    last = { group: true, symbol: null, subPlain: sub.plain,
+                             beforeSub: rendered + '(' + inner.rendered + ')' };
+                    rendered = last.beforeSub + sub.rendered;
+                    if (sub.plain || inner.hasPlainSub) hasPlainSub = true;
+                    if (inner.badSub || sub.plain === '0' || sub.plain === '1') badSub = true;
+                    // (C4)/(B12)/(V2) in parentheses are no more formulas than
+                    // the bare tokens: a lone non-whitelisted element+digit
+                    // inside a group stays ambiguous.
+                    if (inner.badGroup || (inner.units === 1 && inner.last &&
+                        !inner.last.group && inner.last.subPlain &&
+                        !CHEM_LONE.has(inner.last.symbol + inner.last.subPlain))) {
+                        badGroup = true;
+                    }
+                    allGasVars = false;
+                    units++; pos = sub.end;
+                    continue;
+                }
+                let symbol = null;
+                const two = s.slice(pos, pos + 2);
+                if (/^[A-Z][a-z]$/.test(two) && CHEM_ELEMENTS.has(two)) symbol = two;
+                else if (CHEM_ELEMENTS.has(s[pos])) symbol = s[pos];
+                else break;
+                const sub = parseSubscript(pos + symbol.length, false);
+                if (!sub) break;
+                last = { group: false, symbol: symbol, subPlain: sub.plain,
+                         beforeSub: rendered + symbol };
+                rendered = last.beforeSub + sub.rendered;
+                if (sub.plain) hasPlainSub = true;
+                // A written subscript 0/1 is a variable index (P1, V1, F1), never
+                // a chemical subscript, which omits 1.
+                if (sub.plain === '0' || sub.plain === '1') badSub = true;
+                if (!(symbol === 'P' || symbol === 'V') || !sub.plain) allGasVars = false;
+                units++; pos = sub.end;
+            }
+            return { end: pos, units: units, rendered: rendered,
+                     hasPlainSub: hasPlainSub, last: last,
+                     badSub: badSub, badGroup: badGroup,
+                     allGasVars: units > 1 && allGasVars };
+        }
+
+        // Try to parse one formula at pos; return {end, rendered} or null.
+        function parseFormula(pos) {
+            const u = parseUnits(pos, 0);
+            if (!u.units || u.badSub || u.badGroup || u.allGasVars) return null; // P1V1, P2V2: gas variables
+            let end = u.end, rendered = u.rendered, charge = '';
+            const afterSignOk = idx => !/[A-Za-z0-9]/.test(s[idx] || '');
+            let m;
+            if ((m = /^\^([0-9]*)([+\-])/.exec(s.slice(end))) && afterSignOk(end + m[0].length)) {
+                charge = chemSuperscript(m[1] + m[2]); end += m[0].length; // SO4^2-, Fe^3+
+            } else if ((m = /^[⁰-⁹]*[⁺⁻]/.exec(s.slice(end))) && afterSignOk(end + m[0].length)) {
+                charge = m[0]; end += m[0].length; // already Unicode: NH₄⁺, Ca²⁺
+                if (u.units === 1 && u.last && !u.last.group && u.last.subPlain &&
+                    /^[⁺⁻]$/.test(m[0])) {
+                    // Mixed Ca2⁺: the plain digit is the charge magnitude.
+                    rendered = u.last.beforeSub;
+                    charge = chemSuperscript(u.last.subPlain) + m[0];
+                }
+            } else if ((s[end] === '+' || s[end] === '-') && afterSignOk(end + 1) &&
+                       !(s[end] === '-' && s[pos - 1] === '-')) {
+                const sign = s[end];
+                if (u.units === 1 && u.last && !u.last.group && u.last.subPlain &&
+                    u.last.subPlain !== 'n' &&
+                    !(sign === '+' && CHEM_LONE.has(u.last.symbol + u.last.subPlain))) {
+                    // Single element: Ca2+ -> Ca²⁺, Fe2+ -> Fe²⁺, O2- -> O²⁻.
+                    rendered = u.last.beforeSub;
+                    charge = chemSuperscript(u.last.subPlain + sign);
+                } else if (u.last && u.last.subPlain && /^[0-9]{2,}$/.test(u.last.subPlain) &&
+                           (u.last.group || u.last.symbol === 'O') &&
+                           /[2-4]/.test(u.last.subPlain.slice(-1))) {
+                    // Plain oxyanion/complex charge: CO32- -> CO₃²⁻, (CN)64- style.
+                    rendered = u.last.beforeSub +
+                        chemSubscript(u.last.subPlain.slice(0, -1));
+                    charge = chemSuperscript(u.last.subPlain.slice(-1) + sign);
+                } else {
+                    charge = chemSuperscript(sign); // NH4+ -> NH₄⁺, NO3-, Na+, Cl-
+                }
+                end += 1;
+            }
+            if (/[A-Za-z0-9_]/.test(s[end] || '')) return null; // longer word/number
+            const plainCharge = charge && /[+\-^]/.test(s.slice(u.end, end));
+            if (!u.hasPlainSub && !plainCharge) {
+                return rendered + charge === s.slice(pos, end)
+                    ? { end: end, rendered: rendered + charge } : null;
+            }
+            if (u.units >= 2 || plainCharge) return { end: end, rendered: rendered + charge };
+            if (u.last && u.last.group) return { end: end, rendered: rendered + charge };
+            if (u.last && u.last.subPlain &&
+                CHEM_LONE.has(u.last.symbol + u.last.subPlain)) {
+                return { end: end, rendered: rendered + charge };
+            }
+            return null; // lone ambiguous element+digit: V2, P1, S10, B12, C4...
+        }
+
+        let out = '', i = 0;
+        while (i < s.length) {
+            const ch = s[i];
+            if (/[A-Z(]/.test(ch)) {
+                const prev = s[i - 1] || '';
+                let boundary = !/[A-Za-z_^Δ°]/.test(prev);
+                if (/[0-9]/.test(prev)) {
+                    // Coefficient (2H2O, 0.5O2): allowed unless the digits belong
+                    // to a preceding variable/word (x2H2).
+                    let j = i - 1;
+                    while (j >= 0 && /[0-9.]/.test(s[j])) j--;
+                    boundary = !/[A-Za-z]/.test(s[j] || '');
+                }
+                if (boundary) {
+                    const f = parseFormula(i);
+                    if (f && f.end > i) { out += f.rendered; i = f.end; continue; }
+                }
+            }
+            out += ch; i++;
+        }
+        return out;
+    }
+    // === chemical formulas:end ===
+
+    // Chemical formulas first (so SO4^2- charge is not read as an
+    // exponent), then sqrt / subscript / superscript on already-escaped
+    // text (no matrices here; matrix cells pass through here too).
     function formatInlineMath(s) {
+        s = formatChemicalFormulas(s);
         s = s.replace(/sqrt\(\s*((?:[^()]|\([^()]*\))*)\)/g, function(m, inner) {
             inner = inner.trim();
             if (!inner) return m;
@@ -138,7 +319,7 @@
     // duplicate option texts are handled correctly.
     function shuffledQuestionCopy(q) {
         if (!q || !Array.isArray(q.options)) return q;
-        const copy = Object.assign({}, q, { options: q.options.slice() });
+        const copy = Object.assign({}, q, { options: q.options.slice(), __bankIndex: (typeof q.__bankIndex === 'number' ? q.__bankIndex : questionsBank.indexOf(q)) });
         if (!Number.isInteger(q.correctIndex) ||
             q.correctIndex < 0 || q.correctIndex >= q.options.length) {
             return copy; // invalid correctIndex: leave order/index as they were
@@ -258,7 +439,20 @@
                 const mins = decoded.m !== undefined ? decoded.m : 15;
                 const indices = decoded.q || [];
                 setTimeout(() => {
-                    examQuestions = indices.map(i => questionsBank[i]).filter(Boolean);
+                    // Phase 1 removed 11 exact-duplicate biology questions.
+                    // Old teacher links (no version marker) store positions in
+                    // the 2510-question bank, so translate them to positions
+                    // in the 2499-question bank; a removed duplicate maps to
+                    // its surviving first occurrence. New links carry v:2 and
+                    // already store current positions.
+                    const REMOVED_TO_FIRST = {51:4, 53:3, 82:10, 326:258, 408:271, 616:528, 650:540, 655:541, 661:543, 677:546, 909:749};
+                    const REMOVED = Object.keys(REMOVED_TO_FIRST).map(Number).sort((a,b)=>a-b);
+                    const translateLegacy = (i) => {
+                        const target = (i in REMOVED_TO_FIRST) ? REMOVED_TO_FIRST[i] : i;
+                        return target - REMOVED.filter(r => r < target).length;
+                    };
+                    const effective = decoded.v === 2 ? indices : indices.map(translateLegacy);
+                    examQuestions = effective.map(i => questionsBank[i]).filter(Boolean);
                     if (examQuestions.length > 0) showStudentLoginScreen(mins);
                 }, 600);
             } catch (e) {}
@@ -271,7 +465,7 @@
         initExamPlatform();
     }
 
-    window.openSelfExamSetup = function() {
+    window.openSelfExamSetup = function() { examKind = 'exam';
         selfSelectedLessons.clear();
         const modal = document.getElementById('exam-overlay');
         modal.style.display = 'block';
@@ -437,7 +631,8 @@
         return a;
     }
 
-    window.openComprehensiveSetup = function() {
+
+    window.openComprehensiveSetup = function() { examKind = 'exam';
         const modal = document.getElementById('exam-overlay');
         modal.style.display = 'block';
         modal.innerHTML = `
@@ -524,6 +719,7 @@
         // comprehensive, shared teacher link, retry-wrong), and rendering,
         // selecting, prev/next, scoring and review all reuse these copies,
         // so a question's option order never changes mid-exam.
+        examFinished = false;
         examQuestions = prepareExamQuestions(examQuestions);
         currentExamIndex = 0;
         userAnswers = new Array(examQuestions.length).fill(null);
@@ -569,8 +765,10 @@
             <div style="max-width:700px; margin:20px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:12px 16px; border-radius:10px; margin-bottom:20px;">
                     <span>👤 <strong>${studentInfo.name}</strong></span>
+                    <span style="font-weight:bold;color:#0f766e;">${activeExamTitle}</span>
                     ${timerBadge}
                     <span>سؤال <strong>${currentExamIndex + 1}</strong> من <strong>${examQuestions.length}</strong></span>
+                    <button onclick="confirmExitExam()" style="background:#ef4444; color:#fff; border:none; padding:7px 16px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:inherit;">🚪 خروج من الاختبار</button>
                 </div>
                 <div style="font-size:0.85rem; color:#0284c7; margin-bottom:8px; font-weight:bold;">${q.subject} - ${q.lesson}${q.year ? ` <span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px; font-size:0.78rem; margin-right:6px;">${q.year}</span>` : ''}</div>
 
@@ -587,12 +785,25 @@
         `;
     }
 
+    window.confirmExitExam = function() {
+        const answeredCount = userAnswers.filter(a => a !== null && a !== undefined).length;
+        const msg = answeredCount > 0
+            ? `أجبت عن ${answeredCount} من ${examQuestions.length} سؤالًا. لو خرجت دلوقتي إجاباتك هتضيع ومش هتتحسب نتيجة. متأكد إنك عاوز تخرج؟`
+            : 'متأكد إنك عاوز تخرج من الاختبار؟';
+        if (confirm(msg)) closeExamOverlay();
+    };
+
     window.selectExamOption = function(idx) { userAnswers[currentExamIndex] = idx; renderExamQuestion(); };
     window.nextExamQ = function() { if (currentExamIndex < examQuestions.length - 1) { currentExamIndex++; renderExamQuestion(); } };
     window.prevExamQ = function() { if (currentExamIndex > 0) { currentExamIndex--; renderExamQuestion(); } };
 
     window.finishExam = function() {
+        if (examFinished) return;
+        examFinished = true;
         clearInterval(examTimer);
+        if (typeof window.__motivationExam === 'function') {
+            try { window.__motivationExam(examQuestions, userAnswers, activeExamTitle, examKind); } catch (e) {}
+        }
         let score = 0;
         lastWrongQuestions = [];
         examQuestions.forEach((q, i) => {
@@ -602,10 +813,12 @@
         const total = examQuestions.length;
         const percent = Math.round((score / total) * 100);
 
-        let count = parseInt(localStorage.getItem('bio_exam_count') || '0', 10) + 1;
-        localStorage.setItem('bio_exam_count', count);
-        const badge = document.getElementById('exam-counter-val');
-        if (badge) badge.textContent = count;
+        if (examKind === 'exam') {
+            let count = parseInt(localStorage.getItem('bio_exam_count') || '0', 10) + 1;
+            localStorage.setItem('bio_exam_count', count);
+            const badge = document.getElementById('exam-counter-val');
+            if (badge) badge.textContent = count;
+        }
 
         let reviewHtml = examQuestions.map((q, i) => {
             const uAns = userAnswers[i];
@@ -614,7 +827,7 @@
                 <div style="border:1px solid ${isCorrect ? '#86efac' : '#fca5a5'}; background:${isCorrect ? '#f0fdf4' : '#fef2f2'}; padding:15px; border-radius:10px; margin-bottom:12px;">
                     <div style="font-size:0.82rem; color:#0284c7; font-weight:bold; margin-bottom:4px;">${q.subject} - ${q.lesson || ''}</div>
                     <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${formatMathText(q.question)}</div>
-                    <div>إجابتك: <strong>${uAns !== null ? formatMathText(q.options[uAns]) : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
+                        <div>إجابتك: <strong>${uAns !== null ? formatMathText(q.options[uAns]) : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
                     ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${formatMathText(q.options[q.correctIndex])}</strong></div>` : ''}
                     <div style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${formatMathText(q.explanation)}</div>
                 </div>
@@ -683,7 +896,10 @@
             </div>
         `;
 
-        sendResultToGoogleSheet({
+        if (examKind !== 'exam') {
+            const st = document.getElementById('sheet-sync-status');
+            if (st) st.textContent = '📓 اتحفظ تقدمك على جهازك';
+        } else sendResultToGoogleSheet({
             name: studentInfo.name,
             school: studentInfo.school,
             examTitle: activeExamTitle,
@@ -691,6 +907,18 @@
             total: total,
             percent: percent
         });
+    };
+
+    window.__launchCustomQuestions = function(list, title, kind) {
+        if (!list || !list.length) return;
+        examKind = kind || 'exam';
+        isComprehensiveExam = false;
+        examQuestions = list.slice();
+        activeExamTitle = title || 'تدريب';
+        if (!studentInfo.name) studentInfo.name = 'طالب المنصة';
+        const modal = document.getElementById('exam-overlay');
+        if (modal) modal.style.display = 'block';
+        launchExamEngine(0);
     };
 
     window.retryWrongQuestions = function() {
@@ -719,8 +947,31 @@
     window.closeExamOverlay = function() { clearInterval(examTimer); document.getElementById('exam-overlay').style.display = 'none'; };
 
     window.openTeacherPanel = function() {
-        const pass = prompt("أدخل رمز المعلم:");
-        if (pass !== TEACHER_PIN) { alert("رمز غير صحيح"); return; }
+        const modal = document.getElementById('exam-overlay');
+        modal.style.display = 'block';
+        modal.innerHTML = `
+            <div style="max-width:420px; margin:60px auto; background:#fff; padding:28px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); text-align:center;">
+                <div style="font-size:2.4rem; margin-bottom:8px;">🔐</div>
+                <h2 style="margin:0 0 8px; color:#1e293b;">لوحة المعلم</h2>
+                <p style="color:#475569; margin:0 0 18px; line-height:1.7;">اللوحة دي خاصة بالمعلم لإنشاء الاختبارات.<br>أدخل كلمة المرور للمتابعة:</p>
+                <input id="teacher-pass" type="password" inputmode="numeric" placeholder="كلمة المرور" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:1.05rem; text-align:center; margin-bottom:10px;" onkeydown="if(event.key==='Enter') unlockTeacherPanel()">
+                <div id="teacher-pass-error" style="display:none; color:#dc2626; font-weight:bold; margin-bottom:10px;">كلمة المرور غير صحيحة، حاول مرة أخرى</div>
+                <button onclick="unlockTeacherPanel()" style="width:100%; background:#0f766e; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:1rem; margin-bottom:10px;">دخول</button>
+                <button onclick="closeExamOverlay()" style="width:100%; background:#e2e8f0; color:#1e293b; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit;">إلغاء والعودة</button>
+            </div>
+        `;
+        const inp = document.getElementById('teacher-pass');
+        if (inp) inp.focus();
+    };
+
+    window.unlockTeacherPanel = function() {
+        const inp = document.getElementById('teacher-pass');
+        if (!inp || inp.value !== TEACHER_PIN) {
+            const err = document.getElementById('teacher-pass-error');
+            if (err) err.style.display = 'block';
+            if (inp) { inp.value = ''; inp.focus(); }
+            return;
+        }
         selectedForExam.clear();
         teacherSelectedLessons.clear();
         const modal = document.getElementById('exam-overlay');
@@ -838,7 +1089,7 @@
         const title = document.getElementById('t-exam-title').value.trim() || "اختبار تحصيلي - أ. أحمد إمام";
         const minsVal = parseInt(document.getElementById('t-exam-mins').value, 10);
         const mins = isNaN(minsVal) ? 15 : minsVal;
-        const payload = { t: title, m: mins, q: Array.from(selectedForExam) };
+        const payload = { v: 2, t: title, m: mins, q: Array.from(selectedForExam) };
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         const baseUrl = window.location.origin + window.location.pathname;
         lastGeneratedUrl = `${baseUrl}?exam=${encoded}`;
