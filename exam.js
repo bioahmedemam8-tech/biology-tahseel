@@ -347,8 +347,10 @@
         return 'أحياء';
     }
 
+const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع الحياة", "البكتيريا والفيروسات", "الطلائعيات", "الفطريات", "مدخل إلى الحيوانات", "الديدان والرخويات", "المفصليات", "شوكيات الجلد واللافقاريات الحبلية", "طائفة الأسماك", "طائفة البرمائيات", "طائفة الزواحف", "طائفة الطيور", "طائفة الثدييات", "أسئلة المقارنات بين الفقاريات", "النباتات الوعائية واللاوعائية", "الخلايا والأنسجة النباتية", "الهرمونات واستجابة النباتات", "النباتات الزهرية وتكاثرها", "التراكيب الخلوية والعضيات", "كيمياء الخلية", "الطاقة الخلوية", "البناء الضوئي والتنفس الخلوي", "الجهاز الهيكلي", "الجهاز العضلي", "الجهاز العصبي", "تنظيم الجهاز العصبي", "الجهاز الدوراني", "الجهازان التنفسي والإخراجي", "الجهاز الهضمي", "التغذية", "جهاز الغدد الصم", "جهاز التكاثر في الإنسان", "مراحل نمو الجنين", "جهاز المناعة", "التكاثر الخلوي", "الانقسام المنصف", "الوراثة المندلية", "الوراثة المعقدة والبشرية", "المادة الوراثية", "المخلوقات الحية وعلاقاتها المتبادلة", "انتقال الطاقة في النظام البيئي", "تدوير المواد", "المجتمعات والمناطق الحيوية", "الأنظمة البيئية المائية", "علم بيئة الجماعات الحيوية", "التنوع الحيوي والمحافظة عليه", "سلوك الحيوان"];
+    function sortBio48Lessons(lessons){return lessons.slice().sort((a,b)=>{const ia=BIO48_LESSON_ORDER.indexOf(a),ib=BIO48_LESSON_ORDER.indexOf(b);return (ia===-1?999:ia)-(ib===-1?999:ib);});}
     function coursesForMaterial(material) {
-        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 1-2', 'أحياء 2-2', 'أحياء 3', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
         const courses = [...new Set(questionsBank
             .filter(q => material === 'all' || materialOf(q) === material)
             .map(q => q.subject).filter(Boolean))];
@@ -551,7 +553,7 @@
             return;
         }
         const filtered = questionsBank.filter(q => q.subject === subj);
-        const lessons = [...new Set(filtered.map(q => q.lesson))];
+        const lessons = sortBio48Lessons([...new Set(filtered.map(q => q.lesson))]);
         wrapper.style.display = 'block';
         box.innerHTML = lessons.map(lesson => `
             <label style="display:inline-flex; align-items:center; gap:5px; background:#fff; padding:5px 10px; border-radius:20px; font-size:0.83rem; cursor:pointer; border:1px solid #cbd5e1;">
@@ -1047,7 +1049,7 @@
         const subj = document.getElementById('t-subject-filter').value;
         teacherSelectedLessons.clear();
         const filteredBySubj = subj === 'all' ? questionsBank : questionsBank.filter(q => q.subject === subj);
-        const lessons = [...new Set(filteredBySubj.map(q => q.lesson))];
+        const lessons = sortBio48Lessons([...new Set(filteredBySubj.map(q => q.lesson))]);
         const lessonsBox = document.getElementById('t-lessons-box');
         lessonsBox.innerHTML = lessons.map(lesson => `
             <label style="display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; padding:5px 10px; border-radius:20px; font-size:0.85rem; cursor:pointer; border:1px solid #cbd5e1;">

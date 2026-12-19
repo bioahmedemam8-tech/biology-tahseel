@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة أ. أحمد إمام | تحصيلي الأحياء والكيمياء والفيزياء والرياضيات وتدريبات الثانوي</title>
-    <meta name="description" content="منصة تفاعلية لاختبارات تحصيلي الأحياء وتمارين الدروس لمناهج أحياء 1 وأحياء 2-1 وأحياء 2-2 وأحياء 3 وعلم البيئة.">
+    <meta name="description" content="منصة تفاعلية لاختبارات تحصيلي الأحياء وتمارين الدروس لمناهج أحياء 1 وأحياء 2-1 وأحياء 2-2 وعلم البيئة.">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -2666,9 +2666,11 @@
         return 'أحياء';
     }
 
+const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع الحياة", "البكتيريا والفيروسات", "الطلائعيات", "الفطريات", "مدخل إلى الحيوانات", "الديدان والرخويات", "المفصليات", "شوكيات الجلد واللافقاريات الحبلية", "طائفة الأسماك", "طائفة البرمائيات", "طائفة الزواحف", "طائفة الطيور", "طائفة الثدييات", "أسئلة المقارنات بين الفقاريات", "النباتات الوعائية واللاوعائية", "الخلايا والأنسجة النباتية", "الهرمونات واستجابة النباتات", "النباتات الزهرية وتكاثرها", "التراكيب الخلوية والعضيات", "كيمياء الخلية", "الطاقة الخلوية", "البناء الضوئي والتنفس الخلوي", "الجهاز الهيكلي", "الجهاز العضلي", "الجهاز العصبي", "تنظيم الجهاز العصبي", "الجهاز الدوراني", "الجهازان التنفسي والإخراجي", "الجهاز الهضمي", "التغذية", "جهاز الغدد الصم", "جهاز التكاثر في الإنسان", "مراحل نمو الجنين", "جهاز المناعة", "التكاثر الخلوي", "الانقسام المنصف", "الوراثة المندلية", "الوراثة المعقدة والبشرية", "المادة الوراثية", "المخلوقات الحية وعلاقاتها المتبادلة", "انتقال الطاقة في النظام البيئي", "تدوير المواد", "المجتمعات والمناطق الحيوية", "الأنظمة البيئية المائية", "علم بيئة الجماعات الحيوية", "التنوع الحيوي والمحافظة عليه", "سلوك الحيوان"];
+    function sortBio48Lessons(lessons){return lessons.slice().sort((a,b)=>{const ia=BIO48_LESSON_ORDER.indexOf(a),ib=BIO48_LESSON_ORDER.indexOf(b);return (ia===-1?999:ia)-(ib===-1?999:ib);});}
     function renderCourseButtons() {
         const container = document.getElementById('course-filters');
-        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 1-2', 'أحياء 2-2', 'أحياء 3', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
         let courses = [...new Set(questionsBank
             .filter(q => currentMaterial === 'all' || materialOf(q) === currentMaterial)
             .map(q => q.subject).filter(Boolean))];
@@ -2992,7 +2994,7 @@ function formatMathText(text) {
         }
 
         const subjectQuestions = questionsBank.filter(q => q.subject === currentSubject);
-        const lessons = [...new Set(subjectQuestions.map(q => q.lesson).filter(Boolean))];
+        const lessons = sortBio48Lessons([...new Set(subjectQuestions.map(q => q.lesson).filter(Boolean))]);
 
         if (lessons.length === 0) {
             lessonContainer.classList.remove('show');
@@ -3175,10 +3177,10 @@ function formatMathText(text) {
 </script>
 
 <!-- استدعاء ملفات المقررات الأخرى -->
-<script src="q21.js?v=1"></script>
-<script src="q22.js?v=8"></script>
-<script src="q3.js?v=1"></script>
-<script src="qeco.js?v=1"></script>
+<script src="q21.js?v=2"></script>
+<script src="q22.js?v=9"></script>
+<script src="q3.js?v=2"></script>
+<script src="qeco.js?v=2"></script>
 <script src="chem1.js?v=1"></script>
 <script src="phys1.js?v=2"></script>
 <script src="phys2.js?v=2"></script>
@@ -3188,7 +3190,8 @@ function formatMathText(text) {
 <script src="chem2.js?v=1"></script>
 <script src="chem3.js?v=1"></script>
 <script src="chem4.js?v=1"></script>
-<script src="exam.js?v=12"></script>
+    <script src="bio48-extra.js?v=1"></script>
+<script src="exam.js?v=13"></script>
 <script src="motivation.js?v=2"></script>
 
 <script>
