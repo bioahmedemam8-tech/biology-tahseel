@@ -333,6 +333,10 @@
 
 <div class="container">
     <div class="controls-card">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <input id="bank-search" type="search" placeholder="🔍 ابحث عن سؤال أو درس أو مقرر..." oninput="onBankSearch(this.value)" style="flex:1; padding:12px 16px; border:2px solid #0f766e; border-radius:24px; font-family:inherit; font-size:1rem; min-width:0;">
+            <button id="bank-search-clear" onclick="clearBankSearch()" style="display:none; background:#e2e8f0; color:#334155; border:none; padding:10px 18px; border-radius:24px; font-weight:bold; cursor:pointer; font-family:inherit;">مسح البحث ✖</button>
+        </div>
         <div class="filters" id="material-filters">
             <button class="filter-btn active" onclick="filterByMaterial('all', this)">كل المواد</button>
             <button class="filter-btn" onclick="filterByMaterial('أحياء', this)">الأحياء</button>
@@ -346,6 +350,7 @@
             <span>النتيجة: <strong id="score">0</strong> / <strong id="answered">0</strong></span>
             <span>عدد الأسئلة المعروضة: <strong id="total-count">0</strong></span>
             <button class="reset-btn" onclick="resetQuiz()">إعادة المحاولة</button>
+            <button class="reset-btn" id="retrain-lesson-btn" onclick="retrainCurrentLesson()" style="background:#0284c7;">🔄 إعادة تدريب الدرس ده</button>
         </div>
     </div>
 
@@ -2611,6 +2616,8 @@
     let currentMaterial = 'all';
     let currentSubject = 'all';
     let currentLesson = 'all';
+    let currentSearch = '';
+    let searchTimer = null;
     let score = 0;
     let answered = 0;
     const PAGE_SIZE = 20;
@@ -2618,6 +2625,39 @@
     let visibleCount = 0;
     const letters = ['أ', 'ب', 'ج', 'د'];
 
+    function normalizeSearchText(t) {
+        return String(t || '').toLowerCase()
+            .replace(/[\u064B-\u0652\u0640]/g, '')
+            .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+            .replace(/\s+/g, ' ').trim();
+    }
+    function questionMatchesSearch(q, term) {
+        const hay = normalizeSearchText([q.question, q.lesson, q.subject, materialOf(q)].join(' '));
+        return term.split(' ').every(w => hay.includes(w));
+    }
+    function onBankSearch(value) {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            currentSearch = normalizeSearchText(value);
+            document.getElementById('bank-search-clear').style.display = currentSearch ? 'inline-block' : 'none';
+            renderQuestions();
+        }, 200);
+    }
+    function clearBankSearch() {
+        currentSearch = '';
+        const inp = document.getElementById('bank-search');
+        if (inp) inp.value = '';
+        document.getElementById('bank-search-clear').style.display = 'none';
+        renderQuestions();
+    }
+    function retrainCurrentLesson() {
+        if (!filteredQuestions.length) return;
+        const indices = filteredQuestions.map(q => questionsBank.indexOf(q));
+        if (typeof window.__retrainQuestions === 'function') window.__retrainQuestions(indices);
+        renderQuestions();
+        const qc = document.getElementById('questions-container');
+        if (qc) qc.scrollIntoView({ behavior: 'smooth' });
+    }
     function materialOf(q) {
         if (q.material) return q.material;
         if (q.subject && q.subject.startsWith('كيمياء')) return 'كيمياء';
@@ -3041,12 +3081,15 @@ function formatMathText(text) {
         visibleCount = 0;
         updateStats();
 
-        filteredQuestions = questionsBank.filter(q =>
-            (currentMaterial === 'all' || materialOf(q) === currentMaterial) &&
-            (currentSubject === 'all' || q.subject === currentSubject));
-
-        if (currentSubject !== 'all' && currentLesson !== 'all') {
-            filteredQuestions = filteredQuestions.filter(q => q.lesson === currentLesson);
+        if (currentSearch) {
+            filteredQuestions = questionsBank.filter(q => questionMatchesSearch(q, currentSearch));
+        } else {
+            filteredQuestions = questionsBank.filter(q =>
+                (currentMaterial === 'all' || materialOf(q) === currentMaterial) &&
+                (currentSubject === 'all' || q.subject === currentSubject));
+            if (currentSubject !== 'all' && currentLesson !== 'all') {
+                filteredQuestions = filteredQuestions.filter(q => q.lesson === currentLesson);
+            }
         }
 
         if (typeof window.__trainingState === 'function') {
@@ -3060,7 +3103,7 @@ function formatMathText(text) {
         if (filteredQuestions.length === 0) {
             document.getElementById('total-count').textContent = '0';
             document.getElementById('load-more-wrap').innerHTML = '';
-            container.innerHTML = '<div class="question-card" style="text-align:center; color:var(--text-muted);">جاري رفع أسئلة هذا المقرر قريباً...</div>';
+            container.innerHTML = '<div class="question-card" style="text-align:center; color:var(--text-muted);">' + (currentSearch ? 'لا توجد نتائج مطابقة لبحثك، جرّب كلمة تانية أو امسح البحث.' : 'جاري رفع أسئلة هذا المقرر قريباً...') + '</div>';
             return;
         }
         renderMoreQuestions();
@@ -3137,16 +3180,16 @@ function formatMathText(text) {
 <script src="q3.js?v=1"></script>
 <script src="qeco.js?v=1"></script>
 <script src="chem1.js?v=1"></script>
-<script src="phys1.js?v=1"></script>
-<script src="phys2.js?v=1"></script>
-<script src="math1.js?v=1"></script>
-<script src="math2.js?v=1"></script>
-<script src="math3.js?v=1"></script>
+<script src="phys1.js?v=2"></script>
+<script src="phys2.js?v=2"></script>
+<script src="math1.js?v=2"></script>
+<script src="math2.js?v=2"></script>
+<script src="math3.js?v=2"></script>
 <script src="chem2.js?v=1"></script>
 <script src="chem3.js?v=1"></script>
 <script src="chem4.js?v=1"></script>
-<script src="exam.js?v=11"></script>
-<script src="motivation.js?v=1"></script>
+<script src="exam.js?v=12"></script>
+<script src="motivation.js?v=2"></script>
 
 <script>
     renderCourseButtons();

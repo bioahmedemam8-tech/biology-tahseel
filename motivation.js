@@ -28,7 +28,7 @@
     }
     function blank() {
         return { points: 0, answered: {}, mistakes: [], scored: {}, exams: [], badges: [],
-                 daily: null, mission: null, streak: { last: null, count: 0 }, mastered: 0 };
+                 daily: null, mission: null, streak: { last: null, count: 0 }, mastered: 0, masteredScored: {}, cardCollapsed: false };
     }
     let S;
     try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
@@ -90,7 +90,9 @@
             if (!S.scored[idx]) { S.scored[idx] = 1; S.points += 10; }
             if (source === 'mistakes' && S.mistakes.includes(idx)) {
                 S.mistakes = S.mistakes.filter(i => i !== idx);
-                S.mastered++; S.points += 5;
+                S.mastered++;
+                if (!S.masteredScored) S.masteredScored = {};
+                if (!S.masteredScored[idx]) { S.masteredScored[idx] = 1; S.points += 5; }
             }
         } else if (!S.mistakes.includes(idx)) {
             S.mistakes.push(idx);
@@ -99,6 +101,12 @@
     }
     window.__motivationRecord = record;
     window.__trainingState = function (idx) { return S.answered[idx] || null; };
+    // إعادة تدريب: فتح إجابات أسئلة محددة فقط، دون مسح النقاط أو الدفتر أو الشارات
+    window.__retrainQuestions = function (indices) {
+        (indices || []).forEach(idx => { delete S.answered[idx]; });
+        save(); renderCard();
+        toast('اتفتحت أسئلة الدرس ده للتدريب من جديد 🔄 نقاطك ودفترك زي ما هم');
+    };
     window.__motivationExam = function (qs, answers, title, kind) {
         let score = 0;
         qs.forEach((q, i) => {
@@ -253,6 +261,11 @@
                 <h2 style="margin:0;color:#0f766e;font-size:1.25rem;">🏆 تقدمي وتحفيزي</h2>
                 <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" style="background:#25D366;color:#fff;text-decoration:none;padding:9px 18px;border-radius:20px;font-weight:bold;">💬 تواصل مع أ. أحمد</a>
             </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;font-weight:bold;color:#1e293b;">
+                <span>⭐ ${S.points} نقطة · ${lv.cur.name} · 🔥 ${S.streak.count} يوم · ⭐ سؤال اليوم: ${dailyDone ? 'تم ✅' : 'جاهز'}</span>
+                <button id="motivation-toggle" onclick="__toggleMotivationCard()" style="background:#0f766e;color:#fff;border:none;padding:8px 18px;border-radius:18px;font-weight:bold;cursor:pointer;font-family:inherit;">${S.cardCollapsed ? 'فتح التفاصيل ▼' : 'طي الكارت ▲'}</button>
+            </div>
+            <div id="motivation-body" style="display:${S.cardCollapsed ? 'none' : 'block'};">
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin:14px 0;font-weight:bold;color:#1e293b;">
                 <span>⭐ النقاط: <strong id="mot-points">${S.points}</strong></span>
                 <span>المستوى: ${lv.cur.name}</span>
@@ -274,8 +287,13 @@
             ${weakHtml}
             <h3 style="margin:16px 0 8px;color:#854d0e;">🎖️ شاراتي</h3>
             <div>${badgesHtml}</div>
+            </div>
         </div>`;
     }
+    window.__toggleMotivationCard = function () {
+        S.cardCollapsed = !S.cardCollapsed;
+        save(); renderCard();
+    };
     window.__renderMotivation = renderCard;
 
     function init() {

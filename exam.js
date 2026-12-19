@@ -740,7 +740,7 @@
                 }
                 if (timeRemaining <= 0) {
                     clearInterval(examTimer);
-                    finishExam();
+                    finishExam(true);
                 }
             }, 1000);
         }
@@ -793,12 +793,32 @@
         if (confirm(msg)) closeExamOverlay();
     };
 
+    window.__gotoExamQuestion = function(i) { currentExamIndex = i; renderExamQuestion(); };
     window.selectExamOption = function(idx) { userAnswers[currentExamIndex] = idx; renderExamQuestion(); };
     window.nextExamQ = function() { if (currentExamIndex < examQuestions.length - 1) { currentExamIndex++; renderExamQuestion(); } };
     window.prevExamQ = function() { if (currentExamIndex > 0) { currentExamIndex--; renderExamQuestion(); } };
 
-    window.finishExam = function() {
+    window.finishExam = function(force) {
         if (examFinished) return;
+        const unanswered = userAnswers.filter(a => a === null || a === undefined).length;
+        if (!force && unanswered > 0) {
+            const firstEmpty = userAnswers.findIndex(a => a === null || a === undefined);
+            let dlg = document.getElementById('submit-warning');
+            if (!dlg) {
+                dlg = document.createElement('div');
+                dlg.id = 'submit-warning';
+                dlg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px;';
+                document.body.appendChild(dlg);
+            }
+            dlg.innerHTML = `<div style="background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);">
+                <div style="font-size:2.2rem;">⚠️</div>
+                <h3 style="margin:8px 0;color:#b45309;">لسه فيه أسئلة فاضية</h3>
+                <p style="color:#334155;line-height:1.8;">عندك <strong>${unanswered}</strong> سؤال من غير إجابة من أصل ${examQuestions.length}. لو سلّمت دلوقتي هيتحسبوا غلط.</p>
+                <button onclick="document.getElementById('submit-warning').remove(); __gotoExamQuestion(${firstEmpty});" style="width:100%;background:#0f766e;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;margin-bottom:10px;">أكمل الحل ✏️</button>
+                <button onclick="document.getElementById('submit-warning').remove(); finishExam(true);" style="width:100%;background:#e2e8f0;color:#334155;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;">سلّم كده</button>
+            </div>`;
+            return;
+        }
         examFinished = true;
         clearInterval(examTimer);
         if (typeof window.__motivationExam === 'function') {
@@ -923,6 +943,7 @@
 
     window.retryWrongQuestions = function() {
         if (lastWrongQuestions.length === 0) return;
+        examKind = 'mistakes';
         isComprehensiveExam = false;
         examQuestions = [...lastWrongQuestions];
         activeExamTitle = "مراجعة الأخطاء: " + activeExamTitle;
@@ -1001,6 +1022,7 @@
                     <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e;">2️⃣ حدد درساً واحداً أو أكثر:</label>
                     <div id="t-lessons-box" style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto; padding:6px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;"></div>
                 </div>
+                <input id="t-search" type="search" placeholder="🔍 ابحث بالكلمة في الأسئلة والدروس..." oninput="renderTeacherFilteredQuestions()" style="width:100%; padding:11px 14px; border:2px solid #0f766e; border-radius:10px; font-family:inherit; font-size:1rem; margin-bottom:12px; box-sizing:border-box;">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                     <div style="font-weight:bold;">3️⃣ الأسئلة المطابقة (<span id="filtered-q-total">0</span>) | المختار: <span id="sel-q-count" style="color:#0f766e; font-size:1.1rem;">0</span></div>
                     <div style="display:flex; gap:6px;">
@@ -1041,11 +1063,23 @@
         renderTeacherFilteredQuestions();
     };
 
-    function renderTeacherFilteredQuestions() {
+    function normalizeSearchText(t) {
+        return String(t || '').toLowerCase()
+            .replace(/[\u064B-\u0652\u0640]/g, '')
+            .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+            .replace(/\s+/g, ' ').trim();
+    }
+    window.renderTeacherFilteredQuestions = function() {
         const subj = document.getElementById('t-subject-filter').value;
+        const searchEl = document.getElementById('t-search');
+        const term = searchEl ? normalizeSearchText(searchEl.value) : '';
         teacherCurrentFilteredIndices = [];
         questionsBank.forEach((q, idx) => {
             if ((subj === 'all' || q.subject === subj) && (teacherSelectedLessons.size === 0 || teacherSelectedLessons.has(q.lesson))) {
+                if (term) {
+                    const hay = normalizeSearchText([q.question, q.lesson, q.subject, materialOf(q)].join(' '));
+                    if (!term.split(' ').every(w => hay.includes(w))) return;
+                }
                 teacherCurrentFilteredIndices.push(idx);
             }
         });
