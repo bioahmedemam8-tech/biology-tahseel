@@ -1156,7 +1156,7 @@ questionsBank.push(
         "الليبيز",
         "اللاكتيز"
     ],
-    "correctIndex": 3,
+    "correctIndex": 2,
     "year": "تدريبي",
     "subject": "أحياء 2-2",
     "lesson": "الجهاز الهضمي",
@@ -1170,7 +1170,7 @@ questionsBank.push(
         "إفراز الأنسولين لتنظيم سكر الدم",
         "امتصاص الماء من بقايا الطعام"
     ],
-    "correctIndex": 2,
+    "correctIndex": 1,
     "year": "تدريبي",
     "subject": "أحياء 2-2",
     "lesson": "الجهاز الهضمي",
@@ -1870,7 +1870,7 @@ questionsBank.push(
         "بذوبانه في المطر وتحوله مباشرة إلى بروتين",
         "بإفرازه من الغدد العرقية في صورة جلوكوز"
     ],
-    "correctIndex": 1,
+    "correctIndex": 0,
     "year": "تدريبي",
     "subject": "علم البيئة",
     "lesson": "تدوير المواد",
