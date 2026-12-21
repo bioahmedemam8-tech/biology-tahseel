@@ -143,6 +143,17 @@
         const rnd = seededRand('daily-' + todayStr());
         return Math.floor(rnd() * questionsBank.length);
     }
+    // ترتيب عرض خيارات سؤال اليوم: خلط ثابت لليوم نفسه عند كل الطلاب،
+    // حتى لا يكون موضع الإجابة الصحيحة متوقعًا من ترتيبها الأصلي في البنك.
+    function dailyOrder(q, idx) {
+        const order = q.options.map((_, i) => i);
+        const rnd = seededRand('daily-options-' + todayStr() + '-' + idx);
+        for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(rnd() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+        }
+        return order;
+    }
     function weakLessons() {
         const agg = {};
         Object.entries(S.answered).forEach(([idx, a]) => {
@@ -203,10 +214,11 @@
         if (S.daily && S.daily.date === t) return;
         const idx = dailyIndex();
         const q = questionsBank[idx];
-        const ok = optIdx === q.correctIndex;
-        S.daily = { date: t, idx, correct: ok, sel: optIdx };
+        const originalIdx = dailyOrder(q, idx)[optIdx];
+        const ok = originalIdx === q.correctIndex;
+        S.daily = { date: t, idx, correct: ok, sel: originalIdx };
         if (ok) S.points += 20;
-        record(idx, ok, q.options[optIdx], 'daily');
+        record(idx, ok, q.options[originalIdx], 'daily');
         save(); renderCard();
     };
     window.__resetProgress = function () {
@@ -241,7 +253,7 @@
             : `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px;">
                  <strong>⭐ سؤال اليوم</strong> <span style="color:#92400e;font-size:.85rem;">(${esc(dq.subject)} - ${esc(dq.lesson || '')} · إجابة صحيحة = +20 نقطة)</span>
                  <div style="margin:8px 0;font-weight:bold;">${typeof formatMathText === 'function' ? formatMathText(dq.question) : esc(dq.question)}</div>
-                 ${dq.options.map((o, i) => `<button onclick="__answerDaily(${i})" style="display:block;width:100%;text-align:right;padding:9px 12px;margin-bottom:7px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;">${typeof formatMathText === 'function' ? formatMathText(o) : esc(o)}</button>`).join('')}
+                 ${dailyOrder(dq, dIdx).map((originalIdx, i) => `<button onclick="__answerDaily(${i})" style="display:block;width:100%;text-align:right;padding:9px 12px;margin-bottom:7px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;">${typeof formatMathText === 'function' ? formatMathText(dq.options[originalIdx]) : esc(dq.options[originalIdx])}</button>`).join('')}
                </div>`;
         const weakHtml = weak.length
             ? weak.map(w => {
