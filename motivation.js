@@ -253,6 +253,7 @@
             : `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px;">
                  <strong>⭐ سؤال اليوم</strong> <span style="color:#92400e;font-size:.85rem;">(${esc(dq.subject)} - ${esc(dq.lesson || '')} · إجابة صحيحة = +20 نقطة)</span>
                  <div style="margin:8px 0;font-weight:bold;">${typeof formatMathText === 'function' ? formatMathText(dq.question) : esc(dq.question)}</div>
+                 ${dq.image ? `<div style="text-align:center;margin:8px 0;"><img src="${dq.image}" alt="${esc(dq.alt || 'رسم توضيحي للسؤال')}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
                  ${dailyOrder(dq, dIdx).map((originalIdx, i) => `<button onclick="__answerDaily(${i})" style="display:block;width:100%;text-align:right;padding:9px 12px;margin-bottom:7px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;">${typeof formatMathText === 'function' ? formatMathText(dq.options[originalIdx]) : esc(dq.options[originalIdx])}</button>`).join('')}
                </div>`;
         const weakHtml = weak.length

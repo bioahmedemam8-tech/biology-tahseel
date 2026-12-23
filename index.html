@@ -2670,7 +2670,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
     function sortBio48Lessons(lessons){return lessons.slice().sort((a,b)=>{const ia=BIO48_LESSON_ORDER.indexOf(a),ib=BIO48_LESSON_ORDER.indexOf(b);return (ia===-1?999:ia)-(ib===-1?999:ib);});}
     function renderCourseButtons() {
         const container = document.getElementById('course-filters');
-        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'كيمياء ثالث ثانوي', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'فيزياء ثالث ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي', 'أحياء - أسئلة الرسومات', 'كيمياء - أسئلة الرسومات', 'فيزياء - أسئلة الرسومات', 'رياضيات - أسئلة الرسومات'];
         let courses = [...new Set(questionsBank
             .filter(q => currentMaterial === 'all' || materialOf(q) === currentMaterial)
             .map(q => q.subject).filter(Boolean))];
@@ -3034,6 +3034,7 @@ function formatMathText(text) {
                 <span class="badge badge-year">${(!q.year || q.year === 'تدريبي') ? 'تدريبي' : 'تجميعات ' + q.year}</span>
             </div>
             <div class="q-text">${qIndex + 1}. ${formatMathText(q.question)}</div>
+            ${q.image ? `<div style="text-align:center;margin:10px 0;"><img src="${q.image}" alt="${q.alt || 'رسم توضيحي للسؤال'}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
             <div class="options-grid" id="options-${qIndex}">${optionsHTML}</div>
             <div class="explanation-box" id="exp-${qIndex}">
                 <strong>التوضيح العلمي:</strong> ${formatMathText(q.explanation)}
@@ -3191,8 +3192,10 @@ function formatMathText(text) {
 <script src="chem3.js?v=1"></script>
 <script src="chem4.js?v=1"></script>
     <script src="bio48-extra.js?v=1"></script>
-<script src="exam.js?v=13"></script>
-<script src="motivation.js?v=3"></script>
+    <script src="third.js?v=1"></script>
+<script src="diagrams.js?v=1"></script>
+<script src="exam.js?v=14"></script>
+<script src="motivation.js?v=4"></script>
 
 <script>
     renderCourseButtons();

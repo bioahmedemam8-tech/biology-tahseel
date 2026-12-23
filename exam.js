@@ -350,7 +350,7 @@
 const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع الحياة", "البكتيريا والفيروسات", "الطلائعيات", "الفطريات", "مدخل إلى الحيوانات", "الديدان والرخويات", "المفصليات", "شوكيات الجلد واللافقاريات الحبلية", "طائفة الأسماك", "طائفة البرمائيات", "طائفة الزواحف", "طائفة الطيور", "طائفة الثدييات", "أسئلة المقارنات بين الفقاريات", "النباتات الوعائية واللاوعائية", "الخلايا والأنسجة النباتية", "الهرمونات واستجابة النباتات", "النباتات الزهرية وتكاثرها", "التراكيب الخلوية والعضيات", "كيمياء الخلية", "الطاقة الخلوية", "البناء الضوئي والتنفس الخلوي", "الجهاز الهيكلي", "الجهاز العضلي", "الجهاز العصبي", "تنظيم الجهاز العصبي", "الجهاز الدوراني", "الجهازان التنفسي والإخراجي", "الجهاز الهضمي", "التغذية", "جهاز الغدد الصم", "جهاز التكاثر في الإنسان", "مراحل نمو الجنين", "جهاز المناعة", "التكاثر الخلوي", "الانقسام المنصف", "الوراثة المندلية", "الوراثة المعقدة والبشرية", "المادة الوراثية", "المخلوقات الحية وعلاقاتها المتبادلة", "انتقال الطاقة في النظام البيئي", "تدوير المواد", "المجتمعات والمناطق الحيوية", "الأنظمة البيئية المائية", "علم بيئة الجماعات الحيوية", "التنوع الحيوي والمحافظة عليه", "سلوك الحيوان"];
     function sortBio48Lessons(lessons){return lessons.slice().sort((a,b)=>{const ia=BIO48_LESSON_ORDER.indexOf(a),ib=BIO48_LESSON_ORDER.indexOf(b);return (ia===-1?999:ia)-(ib===-1?999:ib);});}
     function coursesForMaterial(material) {
-        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
+        const preferredOrder = ['أحياء 1', 'أحياء 2-1', 'أحياء 2-2', 'علم البيئة', 'كيمياء 1', 'كيمياء 2', 'كيمياء 3', 'كيمياء 4', 'كيمياء ثالث ثانوي', 'فيزياء أولى ثانوي', 'فيزياء ثاني ثانوي', 'فيزياء ثالث ثانوي', 'رياضيات أولى ثانوي', 'رياضيات ثاني ثانوي', 'رياضيات ثالث ثانوي'];
         const courses = [...new Set(questionsBank
             .filter(q => material === 'all' || materialOf(q) === material)
             .map(q => q.subject).filter(Boolean))];
@@ -408,7 +408,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const header = document.querySelector('header');
         if (!header || document.getElementById('exam-top-bar')) return;
 
-        const savedCount = parseInt(localStorage.getItem('bio_exam_count') || '0', 10);
+        let savedCount = 0; try { savedCount = parseInt(localStorage.getItem('bio_exam_count') || '0', 10) || 0; } catch (e) {}
         const bar = document.createElement('div');
         bar.id = 'exam-top-bar';
         bar.style.cssText = 'margin-top:15px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;';
@@ -651,12 +651,13 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
                     <div>
                         <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.9rem;">عدد الأسئلة:</label>
-                        <select id="comp-count" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
+                        <select id="comp-count" onchange="onComprehensiveCountChange()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
                             <option value="20">20 سؤالاً (5 من كل مادة)</option>
                             <option value="40" selected>40 سؤالاً (10 من كل مادة)</option>
                             <option value="60">60 سؤالاً (15 من كل مادة)</option>
                             <option value="80">80 سؤالاً (20 من كل مادة)</option>
                             <option value="100">100 سؤال (25 من كل مادة)</option>
+                            <option value="110">110 أسئلة (أحياء 28، كيمياء 28، فيزياء 27، رياضيات 27)</option>
                         </select>
                     </div>
                     <div>
@@ -669,12 +670,21 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                             <option value="60">60 دقيقة</option>
                             <option value="90">90 دقيقة</option>
                             <option value="120">120 دقيقة</option>
+                            <option value="125">125 دقيقة</option>
                         </select>
                     </div>
                 </div>
                 <button onclick="startComprehensiveExam()" style="width:100%; background:#dc2626; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الشامل الآن</button>
             </div>
         `;
+    };
+
+    window.onComprehensiveCountChange = function() {
+        const countSelect = document.getElementById('comp-count');
+        const timeSelect = document.getElementById('comp-time');
+        if (countSelect && timeSelect && countSelect.value === '110') {
+            timeSelect.value = '125';
+        }
     };
 
     window.startComprehensiveExam = function() {
@@ -685,12 +695,20 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const count = parseInt(document.getElementById('comp-count').value, 10);
         const chosenMins = parseInt(document.getElementById('comp-time').value, 10);
         const materials = ['أحياء', 'كيمياء', 'فيزياء', 'رياضيات'];
-        const base = Math.floor(count / materials.length);
-        let remainder = count - base * materials.length;
         const quotas = {};
-        materials.forEach(m => { quotas[m] = base; });
-        // distribute the remainder one by one in random material order (fair when count % 4 != 0)
-        shuffledCopy(materials).forEach(m => { if (remainder > 0) { quotas[m]++; remainder--; } });
+        if (count === 110) {
+            // Fixed, clearly labelled split across the four subjects only.
+            quotas['أحياء'] = 28;
+            quotas['كيمياء'] = 28;
+            quotas['فيزياء'] = 27;
+            quotas['رياضيات'] = 27;
+        } else {
+            const base = Math.floor(count / materials.length);
+            let remainder = count - base * materials.length;
+            materials.forEach(m => { quotas[m] = base; });
+            // distribute the remainder one by one in random material order (fair when count % 4 != 0)
+            shuffledCopy(materials).forEach(m => { if (remainder > 0) { quotas[m]++; remainder--; } });
+        }
         let picked = [];
         const distribution = {};
         materials.forEach(m => {
@@ -775,6 +793,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                 <div style="font-size:0.85rem; color:#0284c7; margin-bottom:8px; font-weight:bold;">${q.subject} - ${q.lesson}${q.year ? ` <span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px; font-size:0.78rem; margin-right:6px;">${q.year}</span>` : ''}</div>
 
                 <h3 style="margin-top:0; margin-bottom:20px; line-height:1.6;">${formatMathText(q.question)}</h3>
+                ${q.image ? `<div style="text-align:center;margin:10px 0;"><img src="${q.image}" alt="${q.alt || 'رسم توضيحي للسؤال'}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
                 <div>${optionsHtml}</div>
                 <div style="display:flex; justify-content:space-between; margin-top:25px; gap:10px;">
                     <button onclick="prevExamQ()" ${currentExamIndex === 0 ? 'disabled' : ''} style="padding:10px 20px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-family:inherit;">السابق</button>
@@ -836,8 +855,8 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const percent = Math.round((score / total) * 100);
 
         if (examKind === 'exam') {
-            let count = parseInt(localStorage.getItem('bio_exam_count') || '0', 10) + 1;
-            localStorage.setItem('bio_exam_count', count);
+            let count = 1;
+            try { count = parseInt(localStorage.getItem('bio_exam_count') || '0', 10) + 1; localStorage.setItem('bio_exam_count', count); } catch (e) {}
             const badge = document.getElementById('exam-counter-val');
             if (badge) badge.textContent = count;
         }
@@ -849,6 +868,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                 <div style="border:1px solid ${isCorrect ? '#86efac' : '#fca5a5'}; background:${isCorrect ? '#f0fdf4' : '#fef2f2'}; padding:15px; border-radius:10px; margin-bottom:12px;">
                     <div style="font-size:0.82rem; color:#0284c7; font-weight:bold; margin-bottom:4px;">${q.subject} - ${q.lesson || ''}</div>
                     <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${formatMathText(q.question)}</div>
+                    ${q.image ? `<div style="text-align:center;margin:10px 0;"><img src="${q.image}" alt="${q.alt || 'رسم توضيحي للسؤال'}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
                         <div>إجابتك: <strong>${uAns !== null ? formatMathText(q.options[uAns]) : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
                     ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${formatMathText(q.options[q.correctIndex])}</strong></div>` : ''}
                     <div style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${formatMathText(q.explanation)}</div>
