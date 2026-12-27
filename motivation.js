@@ -49,7 +49,7 @@
         let t = document.getElementById('motivation-toast');
         if (!t) {
             t = document.createElement('div'); t.id = 'motivation-toast';
-            t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f766e;color:#fff;padding:12px 22px;border-radius:24px;font-weight:bold;z-index:10001;box-shadow:0 4px 16px rgba(0,0,0,.3);font-family:inherit;max-width:92vw;text-align:center;';
+            t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2563EB;color:#fff;padding:12px 22px;border-radius:24px;font-weight:bold;z-index:10001;box-shadow:0 4px 16px rgba(0,0,0,.3);font-family:inherit;max-width:92vw;text-align:center;';
             document.body.appendChild(t);
         }
         t.textContent = msg; t.style.display = 'block';
@@ -271,12 +271,12 @@
         host.innerHTML = `
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 2px 10px rgba(0,0,0,.05);">
             <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
-                <h2 style="margin:0;color:#0f766e;font-size:1.25rem;">🏆 تقدمي وتحفيزي</h2>
+                <h2 style="margin:0;color:#2563EB;font-size:1.25rem;">🏆 تقدمي وتحفيزي</h2>
                 <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" style="background:#25D366;color:#fff;text-decoration:none;padding:9px 18px;border-radius:20px;font-weight:bold;">💬 تواصل مع أ. أحمد</a>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;font-weight:bold;color:#1e293b;">
                 <span>⭐ ${S.points} نقطة · ${lv.cur.name} · 🔥 ${S.streak.count} يوم · ⭐ سؤال اليوم: ${dailyDone ? 'تم ✅' : 'جاهز'}</span>
-                <button id="motivation-toggle" onclick="__toggleMotivationCard()" style="background:#0f766e;color:#fff;border:none;padding:8px 18px;border-radius:18px;font-weight:bold;cursor:pointer;font-family:inherit;">${S.cardCollapsed ? 'فتح التفاصيل ▼' : 'طي الكارت ▲'}</button>
+                <button id="motivation-toggle" onclick="__toggleMotivationCard()" style="background:#2563EB;color:#fff;border:none;padding:8px 18px;border-radius:18px;font-weight:bold;cursor:pointer;font-family:inherit;">${S.cardCollapsed ? 'فتح التفاصيل ▼' : 'طي الكارت ▲'}</button>
             </div>
             <div id="motivation-body" style="display:${S.cardCollapsed ? 'none' : 'block'};">
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin:14px 0;font-weight:bold;color:#1e293b;">
@@ -287,16 +287,16 @@
                 <span>📓 دفتر أخطائي: <strong id="mot-mistakes-count">${S.mistakes.length}</strong></span>
             </div>
             <div style="background:#e2e8f0;border-radius:999px;height:12px;overflow:hidden;margin-bottom:6px;">
-                <div style="background:linear-gradient(90deg,#0f766e,#0284c7);height:100%;width:${progressPct}%;"></div>
+                <div style="background:linear-gradient(90deg,#2563EB,#0284c7);height:100%;width:${progressPct}%;"></div>
             </div>
             <div style="color:#64748b;font-size:.88rem;margin-bottom:14px;">${lv.next ? 'باقي ' + toNext + ' نقطة على مستوى ' + lv.next.name : 'وصلت لأعلى مستوى 👑'}</div>
             ${dailyHtml}
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;">
-                <button onclick="__openMission()" style="background:#7c3aed;color:#fff;border:none;padding:11px 20px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">🎯 مهمة اليوم (${missionDone}/${mission.ids.length})${missionDone >= mission.ids.length ? ' ✅' : ''}</button>
+                <button onclick="__openMission()" style="background:#1D4ED8;color:#fff;border:none;padding:11px 20px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">🎯 مهمة اليوم (${missionDone}/${mission.ids.length})${missionDone >= mission.ids.length ? ' ✅' : ''}</button>
                 <button onclick="__openMistakes()" style="background:#dc2626;color:#fff;border:none;padding:11px 20px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">📓 دفتر أخطائي (${S.mistakes.length})</button>
                 <button onclick="__resetProgress()" style="background:#e2e8f0;color:#334155;border:none;padding:11px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">تصفير تقدمي</button>
             </div>
-            <h3 style="margin:14px 0 8px;color:#b45309;">📉 أضعف دروسي</h3>
+            <h3 style="margin:14px 0 8px;color:#1E40AF;">📉 أضعف دروسي</h3>
             ${weakHtml}
             <h3 style="margin:16px 0 8px;color:#854d0e;">🎖️ شاراتي</h3>
             <div>${badgesHtml}</div>

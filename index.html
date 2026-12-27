@@ -3,26 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة أ. أحمد إمام | تحصيلي الأحياء والكيمياء والفيزياء والرياضيات وتدريبات الثانوي</title>
-    <meta name="description" content="منصة تفاعلية لاختبارات تحصيلي الأحياء وتمارين الدروس لمناهج أحياء 1 وأحياء 2-1 وأحياء 2-2 وعلم البيئة.">
+    <title>بلو للتحصيلي | قفّل التحصيلي</title>
+    <meta name="description" content="بلو للتحصيلي - قفّل التحصيلي. بنك أسئلة تفاعلي للأحياء والكيمياء والفيزياء والرياضيات للمرحلة الثانوية.">
+    <link rel="icon" type="image/svg+xml" href="blue-logo.svg">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #0f766e;
-            --primary-dark: #115e59;
-            --primary-light: #ccfbf1;
-            --secondary: #0369a1;
-            --accent: #b45309;
-            --accent-bg: #fef3c7;
-            --bg-body: #f8fafc;
+            --primary: #2563EB;
+            --primary-dark: #0F2B5B;
+            --primary-light: #DBEAFE;
+            --secondary: #1D4ED8;
+            --accent: #1E40AF;
+            --accent-bg: #EFF6FF;
+            --bg-body: #EFF6FF;
             --bg-card: #ffffff;
-            --text-main: #1e293b;
+            --text-main: #0F2B5B;
             --text-muted: #64748b;
             --success: #16a34a;
-            --success-bg: #dcfce7;
+            --success-bg: #bbf7d0;
             --danger: #dc2626;
             --danger-bg: #fee2e2;
-            --border: #e2e8f0;
+            --border: #BFDBFE;
             --radius: 14px;
             --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
@@ -45,7 +46,7 @@
             color: white;
             padding: 2rem 1rem;
             text-align: center;
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
         }
 
         header h1 {
@@ -254,7 +255,7 @@
 
         .option-btn:hover:not(:disabled) {
             border-color: var(--primary);
-            background: #f0fdfa;
+            background: #EFF6FF;
         }
 
         .option-btn:disabled {
@@ -322,27 +323,47 @@
         .math-sqrt{white-space:nowrap;}
         .math-sqrt-radicand{border-top:1px solid currentColor;padding:0 2px;}
         sub,sup{font-size:0.75em;line-height:0;}
+
+        /* هوية بلو للتحصيلي */
+        header { background: linear-gradient(135deg, #0F2B5B, #2563EB 60%, #0284C7); }
+        .blue-logo { width: 150px; height: 150px; object-fit: contain; border-radius: 24px; background:#EFF6FF; padding:6px; box-shadow: 0 6px 24px rgba(15,43,91,.35); margin-bottom: .6rem; }
+        .blue-slogan { font-size: 1.25rem; font-weight: 800; color: #BFDBFE; }
+        .filter-btn[data-subject="bio"].active { background:#0284C7; border-color:#0284C7; }
+        .filter-btn[data-subject="chem"].active { background:#2563EB; border-color:#2563EB; }
+        .filter-btn[data-subject="phys"].active { background:#4F46E5; border-color:#4F46E5; }
+        .filter-btn[data-subject="math"].active { background:#0F2B5B; border-color:#0F2B5B; }
+        .filter-btn[data-subject="bio"] { border-color:#7DD3FC; color:#0369A1; }
+        .filter-btn[data-subject="chem"] { border-color:#93C5FD; color:#1D4ED8; }
+        .filter-btn[data-subject="phys"] { border-color:#A5B4FC; color:#4338CA; }
+        .filter-btn[data-subject="math"] { border-color:#64748B; color:#0F2B5B; }
+        .filter-btn.active { color:#fff; }
+        .badge-subject.bio { background:#E0F2FE; color:#0369A1; }
+        .badge-subject.chem { background:#DBEAFE; color:#1D4ED8; }
+        .badge-subject.phys { background:#E0E7FF; color:#4338CA; }
+        .badge-subject.math { background:#E2E8F0; color:#0F2B5B; }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>منصة أ. أحمد إمام للتحصيلي</h1>
+    <img class="blue-logo" src="blue-logo.svg" alt="شعار بلو للتحصيلي">
+    <h1>بلو للتحصيلي</h1>
+    <p class="blue-slogan">قفّل التحصيلي</p>
     <p>بنك الأسئلة التدريبية وتجميعات الاختبار التحصيلي للأحياء والكيمياء والفيزياء والرياضيات للمرحلة الثانوية</p>
 </header>
 
 <div class="container">
     <div class="controls-card">
         <div style="display:flex; gap:8px; margin-bottom:14px;">
-            <input id="bank-search" type="search" placeholder="🔍 ابحث عن سؤال أو درس أو مقرر..." oninput="onBankSearch(this.value)" style="flex:1; padding:12px 16px; border:2px solid #0f766e; border-radius:24px; font-family:inherit; font-size:1rem; min-width:0;">
+            <input id="bank-search" type="search" placeholder="🔍 ابحث عن سؤال أو درس أو مقرر..." oninput="onBankSearch(this.value)" style="flex:1; padding:12px 16px; border:2px solid #2563EB; border-radius:24px; font-family:inherit; font-size:1rem; min-width:0;">
             <button id="bank-search-clear" onclick="clearBankSearch()" style="display:none; background:#e2e8f0; color:#334155; border:none; padding:10px 18px; border-radius:24px; font-weight:bold; cursor:pointer; font-family:inherit;">مسح البحث ✖</button>
         </div>
         <div class="filters" id="material-filters">
             <button class="filter-btn active" onclick="filterByMaterial('all', this)">كل المواد</button>
-            <button class="filter-btn" onclick="filterByMaterial('أحياء', this)">الأحياء</button>
-            <button class="filter-btn" onclick="filterByMaterial('كيمياء', this)">الكيمياء</button>
-            <button class="filter-btn" onclick="filterByMaterial('فيزياء', this)">الفيزياء</button>
-            <button class="filter-btn" onclick="filterByMaterial('رياضيات', this)">الرياضيات</button>
+            <button class="filter-btn" data-subject="bio" onclick="filterByMaterial('أحياء', this)">الأحياء</button>
+            <button class="filter-btn" data-subject="chem" onclick="filterByMaterial('كيمياء', this)">الكيمياء</button>
+            <button class="filter-btn" data-subject="phys" onclick="filterByMaterial('فيزياء', this)">الفيزياء</button>
+            <button class="filter-btn" data-subject="math" onclick="filterByMaterial('رياضيات', this)">الرياضيات</button>
         </div>
         <div class="filters" id="course-filters"></div>
         <div class="lesson-filters" id="lesson-filters"></div>
@@ -3029,7 +3050,7 @@ function formatMathText(text) {
         const lessonBadge = q.lesson ? `<span class="badge badge-lesson">${q.lesson}</span>` : '';
         card.innerHTML = `
             <div class="q-meta">
-                <span class="badge badge-subject">${q.subject}</span>
+                <span class="badge badge-subject ${({'أحياء':'bio','كيمياء':'chem','فيزياء':'phys','رياضيات':'math'})[materialOf(q)] || 'chem'}">${q.subject}</span>
                 ${lessonBadge}
                 <span class="badge badge-year">${(!q.year || q.year === 'تدريبي') ? 'تدريبي' : 'تجميعات ' + q.year}</span>
             </div>
@@ -3063,7 +3084,7 @@ function formatMathText(text) {
             filteredQuestions.length ? visibleCount + ' من ' + filteredQuestions.length : '0';
         if (visibleCount >= filteredQuestions.length) { wrap.innerHTML = ''; return; }
         const remaining = filteredQuestions.length - visibleCount;
-        wrap.innerHTML = `<button id="load-more-btn" onclick="renderMoreQuestions()" style="background:#0f766e; color:#fff; border:none; padding:13px 34px; border-radius:24px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(0,0,0,0.2);">عرض المزيد (${Math.min(PAGE_SIZE, remaining)} سؤالًا) — باقي ${remaining}</button>`;
+        wrap.innerHTML = `<button id="load-more-btn" onclick="renderMoreQuestions()" style="background:#2563EB; color:#fff; border:none; padding:13px 34px; border-radius:24px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(0,0,0,0.2);">عرض المزيد (${Math.min(PAGE_SIZE, remaining)} سؤالًا) — باقي ${remaining}</button>`;
     }
 
     function renderMoreQuestions() {
@@ -3194,8 +3215,8 @@ function formatMathText(text) {
     <script src="bio48-extra.js?v=1"></script>
     <script src="third.js?v=1"></script>
 <script src="diagrams.js?v=1"></script>
-<script src="exam.js?v=14"></script>
-<script src="motivation.js?v=4"></script>
+<script src="exam.js?v=15-blue"></script>
+<script src="motivation.js?v=5-blue"></script>
 
 <script>
     renderCourseButtons();

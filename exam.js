@@ -416,10 +416,10 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
             <span id="visitors-badge" style="background:rgba(255,255,255,0.2); padding:6px 14px; border-radius:20px; font-size:0.9rem; font-weight:bold;">
                 👥 عدد الاختبارات المُنجزة: <strong id="exam-counter-val">${savedCount}</strong>
             </span>
-            <button onclick="openComprehensiveSetup()" style="background:#dc2626; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.25);">
+            <button onclick="openComprehensiveSetup()" style="background:#0F2B5B; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.25);">
                 🎯 اختبار تحصيلي شامل
             </button>
-            <button onclick="openSelfExamSetup()" style="background:#f59e0b; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+            <button onclick="openSelfExamSetup()" style="background:#2563EB; color:#fff; border:none; padding:10px 22px; border-radius:20px; font-weight:bold; font-size:1.02rem; cursor:pointer; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
                 📚 اختبار في مادة واحدة
             </button>
             <button onclick="openTeacherPanel()" style="background:#1e293b; color:#fff; border:1px solid rgba(255,255,255,0.3); padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-family:inherit;">
@@ -478,7 +478,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         modal.innerHTML = `
             <div style="max-width:600px; margin:25px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-                    <h2 style="margin:0; color:#0f766e;">📝 إعداد اختبار تحصيلي ذاتي</h2>
+                    <h2 style="margin:0; color:#2563EB;">📝 إعداد اختبار تحصيلي ذاتي</h2>
                     <button onclick="closeExamOverlay()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;">إغلاق ✖</button>
                 </div>
                 <label style="display:block; font-weight:bold; margin-bottom:6px;">اسم الطالب الثلاثي (مطلوب):</label>
@@ -496,7 +496,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     ${subjOptions}
                 </select>
                 <div id="self-lessons-wrapper" style="display:none; margin-bottom:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
-                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e; font-size:0.9rem;">3️⃣ حدد درساً أو أكثر (أو اتركها فارغة لاختبار شامل للمقرر):</label>
+                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#2563EB; font-size:0.9rem;">3️⃣ حدد درساً أو أكثر (أو اتركها فارغة لاختبار شامل للمقرر):</label>
                     <div id="self-lessons-box" style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto;"></div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
@@ -525,7 +525,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                         </select>
                     </div>
                 </div>
-                <button onclick="startSelfExam()" style="width:100%; background:#0f766e; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الآن</button>
+                <button onclick="startSelfExam()" style="width:100%; background:#2563EB; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الآن</button>
             </div>
         `;
     };
@@ -586,14 +586,14 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const timeText = mins > 0 ? `<strong>${mins}</strong> دقيقة` : `<strong>مفتوح (بدون مؤقت)</strong>`;
         modal.innerHTML = `
             <div style="max-width:500px; margin:40px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); text-align:right;">
-                <h2 style="margin-top:0; color:#0f766e;">📋 ${activeExamTitle}</h2>
+                <h2 style="margin-top:0; color:#2563EB;">📋 ${activeExamTitle}</h2>
                 <p style="color:#475569;">عدد الأسئلة: <strong>${examQuestions.length}</strong> سؤال | المدة: ${timeText}</p>
                 <hr style="border:none; border-top:1px solid #e2e8f0; margin:15px 0;">
                 <label style="display:block; font-weight:bold; margin-bottom:6px;">اسم الطالب الثلاثي (مطلوب):</label>
                 <input id="stu-name" type="text" placeholder="اكتب اسمك الثلاثي..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:14px; font-family:inherit;">
                 <label style="display:block; font-weight:bold; margin-bottom:6px;">المدرسة أو الفصل (اختياري):</label>
                 <input id="stu-school" type="text" placeholder="اكتب مدرستك أو فصلك..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:20px; font-family:inherit;">
-                <button onclick="beginSharedExam(${mins})" style="width:100%; background:#0f766e; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">✅ دخول الاختبار والبدء</button>
+                <button onclick="beginSharedExam(${mins})" style="width:100%; background:#2563EB; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">✅ دخول الاختبار والبدء</button>
             </div>
         `;
     }
@@ -640,7 +640,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         modal.innerHTML = `
             <div style="max-width:600px; margin:25px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-                    <h2 style="margin:0; color:#dc2626;">🎯 اختبار تحصيلي شامل</h2>
+                    <h2 style="margin:0; color:#0F2B5B;">🎯 اختبار تحصيلي شامل</h2>
                     <button onclick="closeExamOverlay()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;">إغلاق ✖</button>
                 </div>
                 <p style="color:#475569; margin-top:0; line-height:1.7;">اختبار محاكاة موزّع بالتساوي تقريباً على المواد الأربع: <strong>الأحياء، الكيمياء، الفيزياء، الرياضيات</strong>. اختر عدد الأسئلة والمدة وابدأ.</p>
@@ -674,7 +674,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                         </select>
                     </div>
                 </div>
-                <button onclick="startComprehensiveExam()" style="width:100%; background:#dc2626; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الشامل الآن</button>
+                <button onclick="startComprehensiveExam()" style="width:100%; background:#2563EB; color:#fff; border:none; padding:12px; border-radius:10px; font-size:1.05rem; font-weight:bold; cursor:pointer; font-family:inherit;">🚀 ابدأ الاختبار الشامل الآن</button>
             </div>
         `;
     };
@@ -773,24 +773,24 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const m = Math.floor(timeRemaining / 60);
         const s = timeRemaining % 60;
         const timerBadge = isUntimedExam
-            ? `<span style="background:#e0f2fe; color:#0369a1; padding:4px 12px; border-radius:8px; font-weight:bold;">⏱ وقت مفتوح</span>`
+            ? `<span style="background:#e0f2fe; color:#1D4ED8; padding:4px 12px; border-radius:8px; font-weight:bold;">⏱ وقت مفتوح</span>`
             : `<span style="background:#fee2e2; color:#b91c1c; padding:4px 12px; border-radius:8px; font-weight:bold;">⏱ <span id="exam-timer-display">${m}:${s < 10 ? '0' : ''}${s}</span></span>`;
 
         let optionsHtml = q.options.map((opt, idx) => {
             const isSelected = userAnswers[currentExamIndex] === idx;
-            return `<button onclick="selectExamOption(${idx})" style="display:block; width:100%; text-align:right; padding:12px 15px; margin-bottom:10px; border-radius:10px; border:2px solid ${isSelected ? '#0f766e' : '#e2e8f0'}; background:${isSelected ? '#f0fdfa' : '#fff'}; font-weight:${isSelected ? 'bold' : 'normal'}; cursor:pointer; font-family:inherit; font-size:1rem;">${formatMathText(opt)}</button>`;
+            return `<button onclick="selectExamOption(${idx})" style="display:block; width:100%; text-align:right; padding:12px 15px; margin-bottom:10px; border-radius:10px; border:2px solid ${isSelected ? '#2563EB' : '#e2e8f0'}; background:${isSelected ? '#EFF6FF' : '#fff'}; font-weight:${isSelected ? 'bold' : 'normal'}; cursor:pointer; font-family:inherit; font-size:1rem;">${formatMathText(opt)}</button>`;
         }).join('');
 
         modal.innerHTML = `
             <div style="max-width:700px; margin:20px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:12px 16px; border-radius:10px; margin-bottom:20px;">
                     <span>👤 <strong>${studentInfo.name}</strong></span>
-                    <span style="font-weight:bold;color:#0f766e;">${activeExamTitle}</span>
+                    <span style="font-weight:bold;color:#2563EB;">${activeExamTitle}</span>
                     ${timerBadge}
                     <span>سؤال <strong>${currentExamIndex + 1}</strong> من <strong>${examQuestions.length}</strong></span>
                     <button onclick="confirmExitExam()" style="background:#ef4444; color:#fff; border:none; padding:7px 16px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:inherit;">🚪 خروج من الاختبار</button>
                 </div>
-                <div style="font-size:0.85rem; color:#0284c7; margin-bottom:8px; font-weight:bold;">${q.subject} - ${q.lesson}${q.year ? ` <span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px; font-size:0.78rem; margin-right:6px;">${q.year}</span>` : ''}</div>
+                <div style="font-size:0.85rem; color:#0284c7; margin-bottom:8px; font-weight:bold;">${q.subject} - ${q.lesson}${q.year ? ` <span style="background:#e0f2fe; color:#1D4ED8; padding:2px 8px; border-radius:999px; font-size:0.78rem; margin-right:6px;">${q.year}</span>` : ''}</div>
 
                 <h3 style="margin-top:0; margin-bottom:20px; line-height:1.6;">${formatMathText(q.question)}</h3>
                 ${q.image ? `<div style="text-align:center;margin:10px 0;"><img src="${q.image}" alt="${q.alt || 'رسم توضيحي للسؤال'}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
@@ -833,9 +833,9 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
             }
             dlg.innerHTML = `<div style="background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);">
                 <div style="font-size:2.2rem;">⚠️</div>
-                <h3 style="margin:8px 0;color:#b45309;">لسه فيه أسئلة فاضية</h3>
+                <h3 style="margin:8px 0;color:#1E40AF;">لسه فيه أسئلة فاضية</h3>
                 <p style="color:#334155;line-height:1.8;">عندك <strong>${unanswered}</strong> سؤال من غير إجابة من أصل ${examQuestions.length}. لو سلّمت دلوقتي هيتحسبوا غلط.</p>
-                <button onclick="document.getElementById('submit-warning').remove(); __gotoExamQuestion(${firstEmpty});" style="width:100%;background:#0f766e;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;margin-bottom:10px;">أكمل الحل ✏️</button>
+                <button onclick="document.getElementById('submit-warning').remove(); __gotoExamQuestion(${firstEmpty});" style="width:100%;background:#2563EB;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;margin-bottom:10px;">أكمل الحل ✏️</button>
                 <button onclick="document.getElementById('submit-warning').remove(); finishExam(true);" style="width:100%;background:#e2e8f0;color:#334155;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit;">سلّم كده</button>
             </div>`;
             return;
@@ -877,7 +877,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         }).join('');
 
         const certBtn = percent >= 85
-            ? `<button onclick="openCertificateModal(${score}, ${total}, ${percent})" style="background:#eab308; color:#1e293b; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">🏅 عرض وطباعة شهادة التفوق</button>`
+            ? `<button onclick="openCertificateModal(${score}, ${total}, ${percent})" style="background:#0F2B5B; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">🏅 عرض وطباعة شهادة التفوق</button>`
             : '';
 
         const retryWrongBtn = lastWrongQuestions.length > 0
@@ -906,7 +906,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                 </tr>`;
             }).join('');
         const breakdownHtml = `
-            <h3 style="color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📊 تحليل النتيجة حسب المادة:</h3>
+            <h3 style="color:#2563EB; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📊 تحليل النتيجة حسب المادة:</h3>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px; background:#f8fafc; border-radius:10px; overflow:hidden;">
                 <thead><tr style="background:#e0f2fe;">
                     <th style="padding:8px 10px; text-align:right;">المادة</th>
@@ -920,7 +920,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const modal = document.getElementById('exam-overlay');
         modal.innerHTML = `
             <div style="max-width:750px; margin:20px auto; background:#fff; padding:25px; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08);">
-                <div style="text-align:center; background:linear-gradient(135deg, #0f766e, #0284c7); color:#fff; padding:25px; border-radius:14px; margin-bottom:20px;">
+                <div style="text-align:center; background:linear-gradient(135deg, #2563EB, #0284c7); color:#fff; padding:25px; border-radius:14px; margin-bottom:20px;">
                     <h2 style="margin:0 0 10px 0;">🎓 بطاقة نتيجة الاختبار</h2>
                     <div style="font-size:1.1rem; margin-bottom:6px;">الطالب: <strong>${studentInfo.name}</strong> (${studentInfo.school})</div>
                     <div style="font-size:0.95rem; opacity:0.9; margin-bottom:15px;">${activeExamTitle}</div>
@@ -933,7 +933,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     <button onclick="closeExamOverlay()" style="background:#1e293b; color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">العودة لبنك الأسئلة</button>
                 </div>
                 ${breakdownHtml}
-                <h3 style="color:#0f766e; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📋 مراجعة الإجابات والشرح التفصيلي:</h3>
+                <h3 style="color:#2563EB; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📋 مراجعة الإجابات والشرح التفصيلي:</h3>
                 ${reviewHtml}
             </div>
         `;
@@ -977,12 +977,12 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         const certWindow = window.open('', '_blank', 'width=850,height=620');
         certWindow.document.write(`
             <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة تفوق - ${studentInfo.name}</title>
-            <style>body{font-family:Tahoma,sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}.cert{width:760px;background:#fff;border:12px double #0f766e;padding:40px;text-align:center;}h1{color:#0f766e;font-size:2.2rem;}.name{font-size:1.9rem;font-weight:bold;color:#1e293b;border-bottom:2px solid #eab308;display:inline-block;padding:5px 30px;margin:15px 0;}.details{font-size:1.15rem;color:#334155;line-height:1.9;margin:20px 0;}.footer{display:flex;justify-content:space-between;margin-top:40px;padding:0 30px;font-weight:bold;color:#0f766e;}@media print{body{background:#fff;}.no-print{display:none;}}</style>
-            </head><body><div class="cert"><div style="font-size:3rem;">🏅</div><h1>شهادة شكر وتفوق</h1><div>منصة أ. أحمد إمام التعليمية للأحياء والتحصيلي</div>
+            <style>body{font-family:Tahoma,sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}.cert{width:760px;background:#fff;border:12px double #2563EB;padding:40px;text-align:center;}h1{color:#2563EB;font-size:2.2rem;}.name{font-size:1.9rem;font-weight:bold;color:#1e293b;border-bottom:2px solid #eab308;display:inline-block;padding:5px 30px;margin:15px 0;}.details{font-size:1.15rem;color:#334155;line-height:1.9;margin:20px 0;}.footer{display:flex;justify-content:space-between;margin-top:40px;padding:0 30px;font-weight:bold;color:#2563EB;}@media print{body{background:#fff;}.no-print{display:none;}}</style>
+            </head><body><div class="cert"><div style="font-size:3rem;">🏅</div><h1>شهادة شكر وتفوق</h1><div>بلو للتحصيلي - قفّل التحصيلي</div>
             <p>تُمنح هذه الشهادة بكل فخر واعتزاز للطالب المتميز:</p><div class="name">${studentInfo.name}</div>
             <div class="details">وذلك لتفوقه واجتيازه <strong>(${activeExamTitle})</strong><br>بدرجة <strong>${score} من ${total}</strong> وبنسبة مئوية قدرها <strong>${percent}%</strong></div>
             <div class="footer"><div>التاريخ: ${today}</div><div>معلم المادة: أ. أحمد إمام</div></div>
-            <button class="no-print" onclick="window.print()" style="margin-top:25px;background:#0f766e;color:#fff;border:none;padding:10px 25px;border-radius:8px;font-size:1rem;cursor:pointer;">🖨️ طباعة أو حفظ الشهادة PDF</button></div></body></html>
+            <button class="no-print" onclick="window.print()" style="margin-top:25px;background:#2563EB;color:#fff;border:none;padding:10px 25px;border-radius:8px;font-size:1rem;cursor:pointer;">🖨️ طباعة أو حفظ الشهادة PDF</button></div></body></html>
         `);
         certWindow.document.close();
     };
@@ -999,7 +999,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                 <p style="color:#475569; margin:0 0 18px; line-height:1.7;">اللوحة دي خاصة بالمعلم لإنشاء الاختبارات.<br>أدخل كلمة المرور للمتابعة:</p>
                 <input id="teacher-pass" type="password" inputmode="numeric" placeholder="كلمة المرور" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:1.05rem; text-align:center; margin-bottom:10px;" onkeydown="if(event.key==='Enter') unlockTeacherPanel()">
                 <div id="teacher-pass-error" style="display:none; color:#dc2626; font-weight:bold; margin-bottom:10px;">كلمة المرور غير صحيحة، حاول مرة أخرى</div>
-                <button onclick="unlockTeacherPanel()" style="width:100%; background:#0f766e; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:1rem; margin-bottom:10px;">دخول</button>
+                <button onclick="unlockTeacherPanel()" style="width:100%; background:#2563EB; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:1rem; margin-bottom:10px;">دخول</button>
                 <button onclick="closeExamOverlay()" style="width:100%; background:#e2e8f0; color:#1e293b; border:none; padding:11px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit;">إلغاء والعودة</button>
             </div>
         `;
@@ -1036,25 +1036,25 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     <input id="t-exam-mins" type="number" value="15" min="0" max="120" placeholder="المدة بالدقائق" style="padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit;">
                 </div>
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:10px; margin-bottom:14px;">
-                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e;">1️⃣ اختر المقرر الدراسي:</label>
+                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#2563EB;">1️⃣ اختر المقرر الدراسي:</label>
                     <select id="t-subject-filter" onchange="onTeacherSubjectChange()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; margin-bottom:10px;">
                         <option value="all">جميع المقررات</option>
                         ${subjOptions}
                     </select>
-                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#0f766e;">2️⃣ حدد درساً واحداً أو أكثر:</label>
+                    <label style="display:block; font-weight:bold; margin-bottom:6px; color:#2563EB;">2️⃣ حدد درساً واحداً أو أكثر:</label>
                     <div id="t-lessons-box" style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto; padding:6px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;"></div>
                 </div>
-                <input id="t-search" type="search" placeholder="🔍 ابحث بالكلمة في الأسئلة والدروس..." oninput="renderTeacherFilteredQuestions()" style="width:100%; padding:11px 14px; border:2px solid #0f766e; border-radius:10px; font-family:inherit; font-size:1rem; margin-bottom:12px; box-sizing:border-box;">
+                <input id="t-search" type="search" placeholder="🔍 ابحث بالكلمة في الأسئلة والدروس..." oninput="renderTeacherFilteredQuestions()" style="width:100%; padding:11px 14px; border:2px solid #2563EB; border-radius:10px; font-family:inherit; font-size:1rem; margin-bottom:12px; box-sizing:border-box;">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-                    <div style="font-weight:bold;">3️⃣ الأسئلة المطابقة (<span id="filtered-q-total">0</span>) | المختار: <span id="sel-q-count" style="color:#0f766e; font-size:1.1rem;">0</span></div>
+                    <div style="font-weight:bold;">3️⃣ الأسئلة المطابقة (<span id="filtered-q-total">0</span>) | المختار: <span id="sel-q-count" style="color:#2563EB; font-size:1.1rem;">0</span></div>
                     <div style="display:flex; gap:6px;">
                         <button type="button" onclick="selectAllFilteredQ(true)" style="background:#0284c7; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.85rem; cursor:pointer; font-family:inherit;">تحديد الكل</button>
-                        <button type="button" onclick="selectRandomFilteredQ()" style="background:#f59e0b; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.85rem; cursor:pointer; font-family:inherit;">🎲 اختيار عشوائي</button>
+                        <button type="button" onclick="selectRandomFilteredQ()" style="background:#2563EB; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.85rem; cursor:pointer; font-family:inherit;">🎲 اختيار عشوائي</button>
                         <button type="button" onclick="selectAllFilteredQ(false)" style="background:#64748b; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.85rem; cursor:pointer; font-family:inherit;">إلغاء التحديد</button>
                     </div>
                 </div>
                 <div id="t-questions-list" style="max-height:260px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:15px;"></div>
-                <button onclick="generateExamLink()" style="width:100%; background:#0f766e; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:1rem;">🔗 توليد رابط الاختبار لنسخه وإرساله للطلاب</button>
+                <button onclick="generateExamLink()" style="width:100%; background:#2563EB; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:1rem;">🔗 توليد رابط الاختبار لنسخه وإرساله للطلاب</button>
                 <div id="generated-link-box" style="display:none; margin-top:15px; background:#f0fdf4; border:1px solid #86efac; padding:12px; border-radius:8px;">
                     <div style="font-weight:bold; color:#15803d; margin-bottom:8px;">✅ تم إنشاء الرابط ونسخه! أرسله لطلابك:</div>
                     <input id="final-exam-url" type="text" readonly style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; direction:ltr; margin-bottom:10px;">
