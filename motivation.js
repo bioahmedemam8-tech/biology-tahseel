@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const KEY = 'ahmed_tahsili_progress_v1';
-    const WHATSAPP_URL = 'https://wa.me/966567093918?text=' + encodeURIComponent('السلام عليكم أستاذ أحمد، أنا طالب في منصة التحصيلي وعندي استفسار.');
+    const WHATSAPP_URL = 'https://wa.me/966567093918?text=' + encodeURIComponent('السلام عليكم، أنا طالب في منصة بلو وعندي استفسار.');
     const LEVELS = [
         { min: 0, name: 'مبتدئ 🌱' }, { min: 100, name: 'مجتهد 📚' },
         { min: 300, name: 'مثابر 🔥' }, { min: 600, name: 'متفوق ⭐' },
@@ -272,7 +272,7 @@
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 2px 10px rgba(0,0,0,.05);">
             <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
                 <h2 style="margin:0;color:#2563EB;font-size:1.25rem;">🏆 تقدمي وتحفيزي</h2>
-                <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" style="background:#25D366;color:#fff;text-decoration:none;padding:9px 18px;border-radius:20px;font-weight:bold;">💬 تواصل مع أ. أحمد</a>
+                <a href="${WHATSAPP_URL}" target="_blank" rel="noopener" style="background:#25D366;color:#fff;text-decoration:none;padding:9px 18px;border-radius:20px;font-weight:bold;">💬 تواصل معنا</a>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;font-weight:bold;color:#1e293b;">
                 <span>⭐ ${S.points} نقطة · ${lv.cur.name} · 🔥 ${S.streak.count} يوم · ⭐ سؤال اليوم: ${dailyDone ? 'تم ✅' : 'جاهز'}</span>

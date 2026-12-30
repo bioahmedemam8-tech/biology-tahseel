@@ -392,7 +392,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     if (badge) badge.textContent = data.count;
                 }
                 if (statusEl) {
-                    statusEl.innerHTML = '✅ تم حفظ نتيجتك في سجل أ. أحمد إمام بنجاح';
+                    statusEl.innerHTML = '✅ تم حفظ نتيجتك في سجل منصة بلو بنجاح';
                     statusEl.style.background = 'rgba(22, 163, 74, 0.25)';
                 }
             }
@@ -925,7 +925,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     <div style="font-size:1.1rem; margin-bottom:6px;">الطالب: <strong>${studentInfo.name}</strong> (${studentInfo.school})</div>
                     <div style="font-size:0.95rem; opacity:0.9; margin-bottom:15px;">${activeExamTitle}</div>
                     <div style="font-size:2.2rem; font-weight:bold; margin-bottom:12px;">${score} / ${total} (${percent}%)</div>
-                    <div id="sheet-sync-status" style="display:inline-block; background:rgba(255,255,255,0.2); padding:6px 14px; border-radius:20px; font-size:0.88rem;">⏳ جاري تسجيل نتيجتك في سجل أ. أحمد إمام...</div>
+                    <div id="sheet-sync-status" style="display:inline-block; background:rgba(255,255,255,0.2); padding:6px 14px; border-radius:20px; font-size:0.88rem;">⏳ جاري تسجيل نتيجتك في سجل منصة بلو...</div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:20px;">
                     ${certBtn}
@@ -978,10 +978,10 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         certWindow.document.write(`
             <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة تفوق - ${studentInfo.name}</title>
             <style>body{font-family:Tahoma,sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}.cert{width:760px;background:#fff;border:12px double #2563EB;padding:40px;text-align:center;}h1{color:#2563EB;font-size:2.2rem;}.name{font-size:1.9rem;font-weight:bold;color:#1e293b;border-bottom:2px solid #eab308;display:inline-block;padding:5px 30px;margin:15px 0;}.details{font-size:1.15rem;color:#334155;line-height:1.9;margin:20px 0;}.footer{display:flex;justify-content:space-between;margin-top:40px;padding:0 30px;font-weight:bold;color:#2563EB;}@media print{body{background:#fff;}.no-print{display:none;}}</style>
-            </head><body><div class="cert"><div style="font-size:3rem;">🏅</div><h1>شهادة شكر وتفوق</h1><div>بلو للتحصيلي - قفّل التحصيلي</div>
+            </head><body><div class="cert"><div style="font-size:3rem;">🏅</div><h1>شهادة شكر وتفوق</h1><div>منصة بلو - قفّل التحصيلي</div>
             <p>تُمنح هذه الشهادة بكل فخر واعتزاز للطالب المتميز:</p><div class="name">${studentInfo.name}</div>
             <div class="details">وذلك لتفوقه واجتيازه <strong>(${activeExamTitle})</strong><br>بدرجة <strong>${score} من ${total}</strong> وبنسبة مئوية قدرها <strong>${percent}%</strong></div>
-            <div class="footer"><div>التاريخ: ${today}</div><div>معلم المادة: أ. أحمد إمام</div></div>
+            <div class="footer"><div>التاريخ: ${today}</div><div>منصة بلو — قفّل التحصيلي</div></div>
             <button class="no-print" onclick="window.print()" style="margin-top:25px;background:#2563EB;color:#fff;border:none;padding:10px 25px;border-radius:8px;font-size:1rem;cursor:pointer;">🖨️ طباعة أو حفظ الشهادة PDF</button></div></body></html>
         `);
         certWindow.document.close();
@@ -1142,7 +1142,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
 
     window.generateExamLink = function() {
         if (selectedForExam.size === 0) { alert("اختر سؤالاً واحداً على الأقل"); return; }
-        const title = document.getElementById('t-exam-title').value.trim() || "اختبار تحصيلي - أ. أحمد إمام";
+        const title = document.getElementById('t-exam-title').value.trim() || "اختبار تحصيلي - منصة بلو";
         const minsVal = parseInt(document.getElementById('t-exam-mins').value, 10);
         const mins = isNaN(minsVal) ? 15 : minsVal;
         const payload = { v: 2, t: title, m: mins, q: Array.from(selectedForExam) };
@@ -1158,10 +1158,10 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
 
     window.shareExamWhatsApp = function() {
         if (!lastGeneratedUrl) return;
-        const title = document.getElementById('t-exam-title').value.trim() || "اختبار تحصيلي - أ. أحمد إمام";
+        const title = document.getElementById('t-exam-title').value.trim() || "اختبار تحصيلي - منصة بلو";
         const minsVal = parseInt(document.getElementById('t-exam-mins').value, 10);
         const timeInfo = (!isNaN(minsVal) && minsVal > 0) ? `${minsVal} دقيقة` : "مفتوح";
-        const msg = `📋 *${title}*\n👨‍🏫 إعداد: أ. أحمد إمام\n❓ عدد الأسئلة: ${selectedForExam.size} سؤال\n⏱ المدة: ${timeInfo}\n\n🔗 رابط الدخول للاختبار:\n${lastGeneratedUrl}`;
+        const msg = `📋 *${title}*\n👨‍🏫 إعداد: منصة بلو\n❓ عدد الأسئلة: ${selectedForExam.size} سؤال\n⏱ المدة: ${timeInfo}\n\n🔗 رابط الدخول للاختبار:\n${lastGeneratedUrl}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
 })();
