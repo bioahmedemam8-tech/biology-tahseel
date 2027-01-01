@@ -28,7 +28,7 @@
     }
     function blank() {
         return { points: 0, answered: {}, mistakes: [], scored: {}, exams: [], badges: [],
-                 daily: null, mission: null, streak: { last: null, count: 0 }, mastered: 0, masteredScored: {}, cardCollapsed: false };
+                 daily: null, mission: null, streak: { last: null, count: 0 }, mastered: 0, masteredScored: {}, cardCollapsed: false, trainingStats: {}, trainingSeen: {} };
     }
     let S;
     try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
@@ -84,10 +84,21 @@
     function record(idx, isCorrect, selectedText, source) {
         if (idx === null || idx === undefined || idx < 0 || !questionsBank[idx]) return;
         touchStreak();
+        if (source === 'training') {
+            if (!S.trainingStats) S.trainingStats = {};
+            if (!S.trainingSeen) S.trainingSeen = {};
+            if (!S.trainingSeen[idx]) {
+                S.trainingSeen[idx] = 1;
+                const m = materialOf(questionsBank[idx]);
+                if (!S.trainingStats[m]) S.trainingStats[m] = { correct: 0, total: 0 };
+                S.trainingStats[m].total++;
+                if (isCorrect) S.trainingStats[m].correct++;
+            }
+        }
         const prev = S.answered[idx];
         S.answered[idx] = { c: !!isCorrect, sel: selectedText || (prev && prev.sel) || null, t: Date.now() };
         if (isCorrect) {
-            if (!S.scored[idx]) { S.scored[idx] = 1; S.points += 10; }
+            if (source !== 'daily4' && !S.scored[idx]) { S.scored[idx] = 1; S.points += 10; }
             if (source === 'mistakes' && S.mistakes.includes(idx)) {
                 S.mistakes = S.mistakes.filter(i => i !== idx);
                 S.mastered++;
@@ -100,6 +111,7 @@
         checkBadges(); save(); renderCard();
     }
     window.__motivationRecord = record;
+    window.__addPoints = function (n) { S.points += n; checkBadges(); save(); renderCard(); };
     window.__trainingState = function (idx) { return S.answered[idx] || null; };
     // إعادة تدريب: فتح إجابات أسئلة محددة فقط، دون مسح النقاط أو الدفتر أو الشارات
     window.__retrainQuestions = function (indices) {
@@ -126,7 +138,7 @@
                 toast('أكملت مهمة اليوم! +30 نقطة 🎉');
             }
         }
-        if (kind !== 'mistakes' && kind !== 'mission') {
+        if (kind !== 'mistakes' && kind !== 'mission' && kind !== 'random') {
             S.exams.push({ title: title || 'اختبار', score, total: qs.length,
                            percent: qs.length ? Math.round(score / qs.length * 100) : 0, date: todayStr() });
             if (S.exams.length > 30) S.exams = S.exams.slice(-30);
@@ -249,7 +261,7 @@
             ? `<div style="background:${S.daily.correct ? '#f0fdf4' : '#fef2f2'};border:1px solid ${S.daily.correct ? '#86efac' : '#fca5a5'};border-radius:10px;padding:12px;">
                  <strong>سؤال اليوم:</strong> ${S.daily.correct ? 'أجبت صح ✅ +20 نقطة' : 'أجبت خطأ ❌'}<br>
                  <span style="color:#334155;">الإجابة الصحيحة: <strong>${esc(dq.options[dq.correctIndex])}</strong></span><br>
-                 <span style="font-size:.9rem;color:#475569;">💡 ${esc(dq.explanation || '')}</span></div>`
+                 <div class="blue-explanation" data-explanation="${esc(dq.explanation || '')}" style="font-size:.9rem;color:#475569;">💡 الشرح: ${esc(dq.explanation || '')}</div></div>`
             : `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px;">
                  <strong>⭐ سؤال اليوم</strong> <span style="color:#92400e;font-size:.85rem;">(${esc(dq.subject)} - ${esc(dq.lesson || '')} · إجابة صحيحة = +20 نقطة)</span>
                  <div style="margin:8px 0;font-weight:bold;">${typeof formatMathText === 'function' ? formatMathText(dq.question) : esc(dq.question)}</div>
@@ -296,6 +308,9 @@
                 <button onclick="__openMistakes()" style="background:#dc2626;color:#fff;border:none;padding:11px 20px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">📓 دفتر أخطائي (${S.mistakes.length})</button>
                 <button onclick="__resetProgress()" style="background:#e2e8f0;color:#334155;border:none;padding:11px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-family:inherit;">تصفير تقدمي</button>
             </div>
+            <h3 style="margin:14px 0 8px;color:#1E40AF;">🎯 دقتك في كل مادة</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">${['أحياء','كيمياء','فيزياء','رياضيات'].map(m => { const st = (S.trainingStats || {})[m]; const pct = st && st.total ? Math.round(st.correct / st.total * 100) : null; const color = pct === null ? '#94a3b8' : pct >= 70 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#dc2626'; return '<span style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 14px;font-weight:bold;">' + m + ': <span style="color:' + color + ';">' + (pct === null ? 'لسه ما اتدربتش' : pct + '%') + '</span>' + (st && st.total ? ' <span style="color:#64748b;font-size:.85rem;">(' + st.correct + '/' + st.total + ')</span>' : '') + '</span>'; }).join('')}</div>
+            <div style="color:#64748b;font-size:.85rem;margin-top:6px;">الدقة من أول إجابة تدريب لكل سؤال، ومش بتتضخم من دفتر الأخطاء أو مهمة اليوم.</div>
             <h3 style="margin:14px 0 8px;color:#1E40AF;">📉 أضعف دروسي</h3>
             ${weakHtml}
             <h3 style="margin:16px 0 8px;color:#854d0e;">🎖️ شاراتي</h3>

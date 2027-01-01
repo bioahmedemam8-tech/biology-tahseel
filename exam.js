@@ -871,7 +871,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     ${q.image ? `<div style="text-align:center;margin:10px 0;"><img src="${q.image}" alt="${q.alt || 'رسم توضيحي للسؤال'}" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #e2e8f0;"></div>` : ''}
                         <div>إجابتك: <strong>${uAns !== null ? formatMathText(q.options[uAns]) : 'لم تُجب'}</strong> ${isCorrect ? '✅' : '❌'}</div>
                     ${!isCorrect ? `<div style="color:#15803d; margin-top:4px;">الإجابة الصحيحة: <strong>${formatMathText(q.options[q.correctIndex])}</strong></div>` : ''}
-                    <div style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${formatMathText(q.explanation)}</div>
+                    <div class="blue-explanation" data-explanation="${String(q.explanation || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="margin-top:8px; font-size:0.9rem; color:#334155; background:#fff; padding:8px; border-radius:6px;">💡 <strong>الشرح:</strong> ${formatMathText(q.explanation)}</div>
                 </div>
             `;
         }).join('');
@@ -932,6 +932,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
                     ${retryWrongBtn}
                     <button onclick="closeExamOverlay()" style="background:#1e293b; color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:bold; cursor:pointer; font-family:inherit;">العودة لبنك الأسئلة</button>
                 </div>
+                ${examKind === 'quick' ? (() => { let best = null; try { best = JSON.parse(localStorage.getItem('blue_quick_best_v1') || 'null'); } catch (e) {} if (!best || score > best.score) { best = { score, total, date: new Date().toISOString().slice(0,10) }; try { localStorage.setItem('blue_quick_best_v1', JSON.stringify(best)); } catch (e) {} } const weakMat = Object.keys(matStats).sort((a,b) => (matStats[a].correct/matStats[a].total) - (matStats[b].correct/matStats[b].total))[0]; return '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin-bottom:16px;line-height:1.9;"><strong>⚡ المحاكي السريع:</strong> نتيجتك ' + score + '/' + total + ' · أفضل نتيجة محفوظة على جهازك: ' + best.score + '/' + best.total + (weakMat ? '<br>🎯 ركّز على: <strong>' + ({'أحياء':'الأحياء','كيمياء':'الكيمياء','فيزياء':'الفيزياء','رياضيات':'الرياضيات'})[weakMat] + '</strong>، هي الأضعف في المحاولة دي.' : '') + (lastWrongQuestions.length ? '<br>تقدر تعيد محاولة أسئلتك الغلط من زر «تدرب على أخطائك فقط» فوق.' : '') + '</div>'; })() : ''}
                 ${breakdownHtml}
                 <h3 style="color:#2563EB; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">📋 مراجعة الإجابات والشرح التفصيلي:</h3>
                 ${reviewHtml}
@@ -951,7 +952,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         });
     };
 
-    window.__launchCustomQuestions = function(list, title, kind) {
+    window.__launchCustomQuestions = function(list, title, kind, minutes) {
         if (!list || !list.length) return;
         examKind = kind || 'exam';
         isComprehensiveExam = false;
@@ -960,7 +961,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         if (!studentInfo.name) studentInfo.name = 'طالب المنصة';
         const modal = document.getElementById('exam-overlay');
         if (modal) modal.style.display = 'block';
-        launchExamEngine(0);
+        launchExamEngine(minutes || 0);
     };
 
     window.retryWrongQuestions = function() {
@@ -987,7 +988,7 @@ const BIO48_LESSON_ORDER = ["دراسة الحياة", "تنظيم تنوع ال
         certWindow.document.close();
     };
 
-    window.closeExamOverlay = function() { clearInterval(examTimer); document.getElementById('exam-overlay').style.display = 'none'; };
+    window.closeExamOverlay = function() { clearInterval(examTimer); if (typeof window.__blueStopSpeech === 'function') window.__blueStopSpeech(); document.getElementById('exam-overlay').style.display = 'none'; if (typeof window.__renderBlueFeatures === 'function') window.__renderBlueFeatures(); };
 
     window.openTeacherPanel = function() {
         const modal = document.getElementById('exam-overlay');
